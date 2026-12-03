@@ -135,6 +135,15 @@
       "cover": "./assets/works/kaoyan-decision-desk.svg",
       "exam": true,
       "draft": false
+    },
+    {
+      "name": "同义词记忆地图",
+      "zh": "两份同义词资料的视觉化学习词库，点击词条查看中文并跳转有道查词。",
+      "en": "Synonym Atlas: a visual vocabulary map for synonym study",
+      "ja": "同義語の視覚的学習マップ",
+      "url": "./works/synonym-atlas.html",
+      "cover": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgMTE2MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTeW5vbnltIEF0bGFzIGNvdmVyIj48cmVjdCB3aWR0aD0iOTAwIiBoZWlnaHQ9IjExNjAiIGZpbGw9IiNmN2YzZTkiLz48cmVjdCB4PSIyOCIgeT0iMjgiIHdpZHRoPSI4NDQiIGhlaWdodD0iMTEwNCIgZmlsbD0iI2ZmZmRmOCIgc3Ryb2tlPSIjZDlkNWM4IiBzdHJva2Utd2lkdGg9IjIiLz48dGV4dCB4PSI5MiIgeT0iMTAwIiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZm9udC1zaXplPSIyMSIgbGV0dGVyLXNwYWNpbmc9IjgiIGZpbGw9IiM2YzcxNmQiPkxVTElZIC8gU0VMRUNURUQgV09SS1M8L3RleHQ+PHRleHQgeD0iODA1IiB5PSIxMDAiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmb250LXNpemU9IjIyIiBmaWxsPSIjZTk3NTU4Ij4xNjwvdGV4dD48dGV4dCB4PSIxODAiIHk9IjM1MiIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsc2VyaWYiIGZvbnQtc2l6ZT0iMzIiIGxldHRlci1zcGFjaW5nPSI5IiBmaWxsPSIjMTc2Yjg3Ij5TWU5PTllNPC90ZXh0Pjx0ZXh0IHg9IjE4MCIgeT0iNTcwIiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZm9udC1zaXplPSIyMTAiIGZvbnQtc3R5bGU9Iml0YWxpYyIgZmlsbD0iIzFjMmIzOSI+QXRsYXM8L3RleHQ+PGNpcmNsZSBjeD0iMjUwIiBjeT0iNzYwIiByPSI1NCIgZmlsbD0iI2JmZDhjNSIvPjxjaXJjbGUgY3g9IjQzMCIgY3k9IjcyMCIgcj0iMzgiIGZpbGw9IiNlOTc1NTgiIG9wYWNpdHk9Ii43NSIvPjxjaXJjbGUgY3g9IjYxMCIgY3k9Ijc5MCIgcj0iNjYiIGZpbGw9IiMxNzZiODciIG9wYWNpdHk9Ii4yMiIvPjxwYXRoIGQ9Ik0yNTAgNzYwIEw0MzAgNzIwIEw2MTAgNzkwIiBzdHJva2U9IiMxNzZiODciIHN0cm9rZS13aWR0aD0iNCIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjU1Ii8+PHRleHQgeD0iOTIiIHk9IjEwMzAiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmb250LXNpemU9IjM0IiBmaWxsPSIjMWMyYjM5Ij7lkIzkuYnor43orrDlv4blnLDlm748L3RleHQ+PC9zdmc+",
+      "exam": false
     }
   ],
   "knownPaths": [
@@ -150,6 +159,7 @@
     "kaoyan-math-framework",
     "math-handbook",
     "math2",
-    "recitation-flashcards.html"
+    "recitation-flashcards.html",
+    "synonym-atlas.html"
   ]
 }

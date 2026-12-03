@@ -1,0 +1,6085 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f3e9">
+  <meta name="description" content="两份同义词资料的视觉化学习词库，点击词条查看中文并跳转有道查词。">
+  <title>Synonym Atlas · 同义词记忆地图</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #f7f3e9;
+      --paper: #fffdf8;
+      --ink: #1c2b39;
+      --muted: #6c716d;
+      --line: #d9d5c8;
+      --coral: #e97558;
+      --mint: #bfd8c5;
+      --focus: #176b87;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 92% 3%, rgb(191 216 197 / 38%), transparent 25rem),
+        radial-gradient(circle at 2% 24%, rgb(233 117 88 / 10%), transparent 24rem),
+        var(--canvas);
+    }
+    button, input { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 4px;
+    }
+    [hidden] { display: none !important; }
+    .shell { width: min(1280px, calc(100% - 48px)); margin-inline: auto; }
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding-block: 24px;
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--ink);
+      font-family: Georgia, serif;
+      font-size: 19px;
+      font-style: italic;
+      letter-spacing: 0;
+    }
+    .offline-note { color: var(--muted); text-align: right; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      gap: 48px;
+      align-items: end;
+      padding-block: clamp(48px, 8vw, 96px) 48px;
+    }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 22px;
+      color: var(--coral);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 36px; height: 2px; background: currentColor; }
+    h1 {
+      max-width: 920px;
+      margin: 0;
+      font-size: clamp(48px, 7.2vw, 94px);
+      font-weight: 780;
+      letter-spacing: -.065em;
+      line-height: 1.04;
+    }
+    h1 em {
+      display: block;
+      margin-top: 12px;
+      color: var(--coral);
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 400;
+      letter-spacing: -.045em;
+    }
+    .hero-summary {
+      margin: 0 0 8px;
+      padding-left: 24px;
+      border-left: 1px solid var(--line);
+    }
+    .hero-summary p { margin: 0 0 24px; color: #515c5c; font-size: 16px; line-height: 1.8; }
+    .big-count { display: block; font-family: Georgia, serif; font-size: 64px; line-height: 1; }
+    .big-count-label { display: block; margin-top: 8px; color: var(--muted); font-size: 13px; }
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      padding-block: 0 36px;
+    }
+    .stat { display: flex; align-items: baseline; gap: 8px; }
+    .stat strong { font-family: Georgia, serif; font-size: 26px; font-weight: 400; }
+    .stat span { color: var(--muted); font-size: 13px; }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-block: 16px;
+      border-block: 1px solid var(--line);
+      background: rgb(247 243 233 / 88%);
+      backdrop-filter: blur(16px);
+    }
+    .library-tabs { display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: #e9e5da; }
+    .library-tabs button {
+      min-height: 42px;
+      padding: 9px 18px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      transition: color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+    }
+    .library-tabs button[aria-pressed="true"] { color: #fff; background: var(--ink); box-shadow: 0 5px 14px rgb(28 43 57 / 16%); }
+    .search-box { position: relative; flex: 0 1 360px; }
+    .search-box svg { position: absolute; left: 16px; top: 50%; width: 18px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .search-box input {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 18px 12px 46px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    .search-box input::placeholder { color: #858981; }
+    .collection-meta { display: flex; justify-content: space-between; gap: 20px; padding: 24px 2px 4px; color: var(--muted); font-size: 13px; }
+    #result-count { color: var(--ink); font-weight: 700; }
+    #library-note { text-align: right; }
+    .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding-block: 20px 72px; }
+    .word-poster {
+      --poster-ink: var(--ink);
+      --poster-muted: #68716c;
+      position: relative;
+      min-width: 0;
+      overflow: hidden;
+      padding: clamp(22px, 3vw, 34px);
+      border: 1px solid rgb(28 43 57 / 8%);
+      border-radius: 24px;
+      color: var(--poster-ink);
+      background: var(--paper);
+      box-shadow: 0 14px 35px rgb(42 45 37 / 4%);
+    }
+    .word-poster.tone-0 { --poster-ink: #fff9ed; --poster-muted: #bac7c8; background: #20313f; }
+    .word-poster.tone-1 { background: #fffdf8; }
+    .word-poster.tone-2 { background: #e8f0e7; }
+    .word-poster.tone-3 { background: #f9e8df; }
+    .poster-header { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: start; margin-bottom: 24px; }
+    .poster-index { color: var(--coral); font-family: Georgia, serif; font-size: 40px; font-style: italic; line-height: 1; }
+    .poster-header h2 { margin: 0; font-size: 19px; line-height: 1.45; letter-spacing: -.02em; overflow-wrap: anywhere; }
+    .poster-meaning { display: block; margin-top: 5px; color: var(--poster-muted); font-size: 12px; font-weight: 500; line-height: 1.6; }
+    .word-total { flex: none; padding: 5px 9px; border: 1px solid currentColor; border-radius: 999px; color: var(--poster-muted); font-size: 11px; }
+    .word-cloud { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px 5px; }
+    .word-cloud button {
+      max-width: 100%;
+      padding: 4px 6px;
+      border: 0;
+      border-radius: 8px;
+      color: inherit;
+      background: transparent;
+      cursor: pointer;
+      font-size: 17px;
+      font-weight: 520;
+      letter-spacing: -.025em;
+      line-height: 1.16;
+      text-align: left;
+      overflow-wrap: anywhere;
+      transition: color 160ms ease, background 160ms ease, transform 160ms ease;
+    }
+    .word-cloud button:nth-child(6n + 1) { font-size: clamp(24px, 2.2vw, 32px); font-weight: 780; }
+    .word-cloud button:nth-child(6n + 3) { font-size: clamp(20px, 1.8vw, 26px); font-weight: 680; }
+    .word-cloud button:nth-child(7n + 4) { color: var(--coral); font-family: Georgia, serif; font-style: italic; }
+    .word-poster.tone-0 .word-cloud button:nth-child(7n + 4) { color: #ff9a7f; }
+    .word-cloud button:hover { color: var(--ink); background: rgb(255 255 255 / 72%); transform: translateY(-2px); }
+    .word-poster:not(.tone-0) .word-cloud button:hover { background: rgb(255 255 255 / 70%); }
+    .word-poster.tone-0 .word-cloud button:hover { color: #20313f; }
+    .empty-state { margin-block: 32px 80px; padding: 64px 24px; border: 1px dashed #b9b5aa; border-radius: 24px; text-align: center; }
+    .empty-state h2 { margin: 0 0 10px; font-family: Georgia, "Songti SC", serif; font-size: 30px; }
+    .empty-state p { margin: 0 0 24px; color: var(--muted); }
+    .clear-button { padding: 11px 20px; border: 0; border-radius: 999px; color: #fff; background: var(--ink); cursor: pointer; }
+    .site-footer { display: flex; justify-content: space-between; gap: 24px; padding-block: 24px 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.7; }
+    dialog {
+      width: min(560px, calc(100% - 32px));
+      max-width: none;
+      max-height: min(760px, calc(100dvh - 48px));
+      margin: auto;
+      padding: 0;
+      overflow: visible;
+      border: 0;
+      border-radius: 26px;
+      color: var(--ink);
+      background: transparent;
+    }
+    dialog::backdrop { background: rgb(16 28 37 / 56%); backdrop-filter: blur(7px); }
+    dialog[open] { animation: dialog-in 220ms ease-out; }
+    .dialog-card { position: relative; overflow: auto; max-height: min(760px, calc(100dvh - 48px)); padding: clamp(26px, 5vw, 42px); border-radius: 26px; background: var(--paper); box-shadow: 0 30px 90px rgb(10 24 32 / 28%); }
+    .dialog-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      font-size: 24px;
+      line-height: 1;
+    }
+    .dialog-kicker { margin: 0 54px 26px 0; color: var(--coral); font-size: 11px; font-weight: 800; letter-spacing: .18em; }
+    #dialog-word { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(42px, 8vw, 68px); font-weight: 400; letter-spacing: -.045em; line-height: 1.05; overflow-wrap: anywhere; }
+    #dialog-meta { margin: 14px 0 30px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .meaning-block { padding: 22px; border-radius: 16px; background: #edf2e9; }
+    .meaning-label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .12em; }
+    #dialog-meaning { margin: 0; font-size: 22px; font-weight: 650; line-height: 1.55; }
+    #fallback-note { margin: 12px 2px 0; color: #7a5b43; font-size: 12px; line-height: 1.7; }
+    .youdao-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 26px;
+      padding: 16px 20px;
+      border-radius: 14px;
+      color: #fff;
+      background: var(--ink);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 750;
+    }
+    .youdao-link:hover { background: #2d4558; }
+    .youdao-link span:last-child { font-size: 20px; font-weight: 400; }
+    .dialog-footnote { margin: 16px 0 0; color: var(--muted); font-size: 11px; text-align: center; }
+    @keyframes dialog-in { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; gap: 28px; }
+      .hero-summary { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; padding: 24px 0 0; border-top: 1px solid var(--line); border-left: 0; }
+      .hero-summary p { margin: 0; }
+      .groups { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .shell { width: min(100% - 28px, 1280px); }
+      .site-header { padding-block: 16px; }
+      .offline-note { max-width: 130px; font-size: 9px; }
+      .hero { padding-block: 42px 32px; }
+      h1 { font-size: clamp(43px, 14vw, 66px); }
+      .hero-summary { grid-template-columns: 1fr; }
+      .big-count { font-size: 48px; }
+      .stats { gap: 16px 22px; }
+      .toolbar { position: static; flex-direction: column; align-items: stretch; gap: 12px; }
+      .library-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+      .library-tabs button { padding-inline: 10px; }
+      .search-box { flex-basis: auto; }
+      .collection-meta { align-items: start; font-size: 12px; }
+      #library-note { max-width: 65%; }
+      .groups { gap: 14px; padding-bottom: 48px; }
+      .word-poster { border-radius: 18px; }
+      .poster-header { grid-template-columns: auto 1fr; gap: 12px; }
+      .word-total { display: none; }
+      .word-cloud button:nth-child(6n + 1) { font-size: 25px; }
+      .word-cloud button:nth-child(6n + 3) { font-size: 21px; }
+      .site-footer { flex-direction: column; }
+      dialog { width: 100%; max-height: calc(100dvh - 32px); margin: auto 0 0; border-radius: 24px 24px 0 0; }
+      .dialog-card { max-height: calc(100dvh - 32px); border-radius: 24px 24px 0 0; }
+      #dialog-word { font-size: clamp(40px, 14vw, 58px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header shell">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">S</span><span>Synonym Atlas</span></div>
+    <div class="offline-note">本地词库 · 离线可用 · 有道在线查词</div>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Visual vocabulary journal</p>
+        <h1 id="page-title">同义词，<br>连成记忆地图。<em>Synonym Atlas.</em></h1>
+      </div>
+      <div class="hero-summary">
+        <p>不要孤立地背一个词。<br>按主题浏览，在词云中建立联想；点击任意表达，唤醒中文记忆。</p>
+        <div><strong class="big-count">1,498</strong><span class="big-count-label">词条内容 · 两份资料完整收录</span></div>
+      </div>
+    </section>
+    <section class="stats" aria-label="词库概览">
+      <div class="stat"><strong>14</strong><span>高频主题</span></div>
+      <div class="stat"><strong>156</strong><span>核心词条</span></div>
+      <div class="stat"><strong>96</strong><span>扩展分组</span></div>
+      <div class="stat"><strong>1,342</strong><span>扩展表达</span></div>
+    </section>
+    <section aria-label="同义词词库">
+      <div class="toolbar">
+        <div class="library-tabs" role="group" aria-label="选择词库">
+          <button type="button" data-library="highFrequency" aria-pressed="true">高频主题</button>
+          <button type="button" data-library="extended" aria-pressed="false">扩展词库</button>
+        </div>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+          <input id="search-input" type="search" autocomplete="off" placeholder="搜索英文、中文或主题…" aria-label="搜索当前词库">
+        </div>
+      </div>
+      <div class="collection-meta">
+        <span id="result-count" aria-live="polite">156 个词条</span>
+        <span id="library-note">点击任意词条，查看中文与有道详解</span>
+      </div>
+      <div id="groups" class="groups"></div>
+      <div id="empty-state" class="empty-state" hidden>
+        <h2>没有找到相关表达</h2>
+        <p>试试更短的英文、中文释义或主题名称。</p>
+        <button class="clear-button" type="button" data-clear-search>清空搜索</button>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer shell">
+    <span>资料来源：同义词.pdf · 同义词 (2).pdf</span>
+    <span>高频释义来自原资料；扩展词完整释义以有道查询为准。</span>
+  </footer>
+  <dialog id="word-dialog" aria-labelledby="dialog-word" aria-describedby="dialog-meaning">
+    <div class="dialog-card">
+      <button class="dialog-close" type="button" data-close-dialog aria-label="关闭弹窗">×</button>
+      <p class="dialog-kicker">WORD NOTE · 点击即记</p>
+      <h2 id="dialog-word"></h2>
+      <p id="dialog-meta"></p>
+      <div class="meaning-block">
+        <span class="meaning-label">中文释义 / 所属词义</span>
+        <p id="dialog-meaning"></p>
+      </div>
+      <p id="fallback-note" hidden>这里显示的是所属基础词的组义；该扩展词的完整释义以有道查询为准。</p>
+      <a id="youdao-link" class="youdao-link" href="https://www.youdao.com" target="_blank" rel="noopener noreferrer"><span>有道在线查词</span><span aria-hidden="true">↗</span></a>
+      <p class="dialog-footnote">按 Esc 或点击空白处关闭</p>
+    </div>
+  </dialog>
+  <script id="data-script">
+const LIBRARIES = {
+  "highFrequency": [
+    {
+      "id": "decline",
+      "title": "下降 / 减少 / 减弱 / 衰退",
+      "meaning": "下降、减少、减弱、衰退",
+      "words": [
+        {
+          "text": "shrink",
+          "meaning": "缩小；收缩",
+          "pos": "v."
+        },
+        {
+          "text": "slump",
+          "meaning": "低迷；衰退；暴跌，大幅下降",
+          "pos": "n./v."
+        },
+        {
+          "text": "plummet",
+          "meaning": "暴跌；骤降",
+          "pos": "v."
+        },
+        {
+          "text": "crash",
+          "meaning": "暴跌；崩盘；撞击",
+          "pos": "v./n."
+        },
+        {
+          "text": "decline",
+          "meaning": "下降；衰退",
+          "pos": "v./n."
+        },
+        {
+          "text": "fall",
+          "meaning": "下降；下落",
+          "pos": "v./n."
+        },
+        {
+          "text": "come down",
+          "meaning": "下降；下来",
+          "pos": "phr. v."
+        },
+        {
+          "text": "slow down",
+          "meaning": "放缓；减速",
+          "pos": "phr. v."
+        },
+        {
+          "text": "reduce",
+          "meaning": "减少；降低",
+          "pos": "v."
+        },
+        {
+          "text": "cut",
+          "meaning": "削减；切割",
+          "pos": "v./n."
+        },
+        {
+          "text": "downturn",
+          "meaning": "下行；衰退",
+          "pos": "n."
+        },
+        {
+          "text": "recession",
+          "meaning": "衰退；经济衰退",
+          "pos": "n."
+        },
+        {
+          "text": "stagnation",
+          "meaning": "停滞；不景气",
+          "pos": "n."
+        },
+        {
+          "text": "diminish",
+          "meaning": "减弱；衰减；减少",
+          "pos": "v."
+        },
+        {
+          "text": "narrow",
+          "meaning": "缩小；使变窄；狭窄的",
+          "pos": "v./adj."
+        },
+        {
+          "text": "weaken",
+          "meaning": "削弱；减弱",
+          "pos": "v."
+        }
+      ]
+    },
+    {
+      "id": "rise",
+      "title": "上升 / 增加 / 扩大 / 扩张",
+      "meaning": "上升、增加、扩大、扩张",
+      "words": [
+        {
+          "text": "rise",
+          "meaning": "上升；增加",
+          "pos": "v./n."
+        },
+        {
+          "text": "spike",
+          "meaning": "急剧上升",
+          "pos": "v."
+        },
+        {
+          "text": "increase",
+          "meaning": "增加；增长",
+          "pos": "v./n."
+        },
+        {
+          "text": "augment",
+          "meaning": "增加；增强",
+          "pos": "v."
+        },
+        {
+          "text": "proliferate",
+          "meaning": "激增；迅速繁殖；扩散",
+          "pos": "v."
+        },
+        {
+          "text": "grow",
+          "meaning": "增长；生长；发展",
+          "pos": "v."
+        },
+        {
+          "text": "expand",
+          "meaning": "扩大；扩张",
+          "pos": "v."
+        },
+        {
+          "text": "extend",
+          "meaning": "延伸；扩展",
+          "pos": "v."
+        },
+        {
+          "text": "widespread",
+          "meaning": "广泛的；普遍的",
+          "pos": "adj."
+        },
+        {
+          "text": "prevalence",
+          "meaning": "普遍存在；流行",
+          "pos": "n."
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "title": "改变 / 转变 / 调整 / 改革",
+      "meaning": "改变、转变、调整、改革",
+      "words": [
+        {
+          "text": "change",
+          "meaning": "改变；变化",
+          "pos": "v./n."
+        },
+        {
+          "text": "shift",
+          "meaning": "转变；转移",
+          "pos": "v./n."
+        },
+        {
+          "text": "switch",
+          "meaning": "切换；转换；开关",
+          "pos": "v./n."
+        },
+        {
+          "text": "transform",
+          "meaning": "转变；转化",
+          "pos": "v."
+        },
+        {
+          "text": "adjust",
+          "meaning": "调整；调节",
+          "pos": "v."
+        },
+        {
+          "text": "adapt",
+          "meaning": "适应；改编",
+          "pos": "v."
+        },
+        {
+          "text": "remodel",
+          "meaning": "改造；重塑",
+          "pos": "v."
+        },
+        {
+          "text": "reform",
+          "meaning": "改革",
+          "pos": "v./n."
+        },
+        {
+          "text": "rethink",
+          "meaning": "重新思考",
+          "pos": "v."
+        },
+        {
+          "text": "reframe",
+          "meaning": "重新界定；换角度理解",
+          "pos": "v."
+        },
+        {
+          "text": "redefine",
+          "meaning": "重新定义",
+          "pos": "v."
+        },
+        {
+          "text": "reshape",
+          "meaning": "重塑",
+          "pos": "v."
+        },
+        {
+          "text": "transition",
+          "meaning": "过渡；转型；转变",
+          "pos": "n./v."
+        },
+        {
+          "text": "reverse",
+          "meaning": "逆转；反向；相反的",
+          "pos": "v./n./adj."
+        },
+        {
+          "text": "convert",
+          "meaning": "转变；转化",
+          "pos": "v."
+        }
+      ]
+    },
+    {
+      "id": "cause",
+      "title": "导致 / 引发 / 造成 / 产生",
+      "meaning": "导致、引发、造成、产生",
+      "words": [
+        {
+          "text": "cause",
+          "meaning": "导致；原因",
+          "pos": "v./n."
+        },
+        {
+          "text": "lead to",
+          "meaning": "导致；通向",
+          "pos": "phr. v."
+        },
+        {
+          "text": "trigger",
+          "meaning": "触发；引发；扳机",
+          "pos": "v./n."
+        },
+        {
+          "text": "result in",
+          "meaning": "导致；结果是",
+          "pos": "phr. v."
+        },
+        {
+          "text": "produce",
+          "meaning": "产生；生产",
+          "pos": "v."
+        },
+        {
+          "text": "bring about",
+          "meaning": "带来；引起",
+          "pos": "phr. v."
+        },
+        {
+          "text": "spark",
+          "meaning": "引起；激发",
+          "pos": "v."
+        }
+      ]
+    },
+    {
+      "id": "support",
+      "title": "接受 / 支持 / 赞许 / 热情",
+      "meaning": "接受、支持、赞许、热情",
+      "words": [
+        {
+          "text": "accept",
+          "meaning": "接受",
+          "pos": "v."
+        },
+        {
+          "text": "acknowledge",
+          "meaning": "承认",
+          "pos": "v."
+        },
+        {
+          "text": "support",
+          "meaning": "支持",
+          "pos": "v./n."
+        },
+        {
+          "text": "favor",
+          "meaning": "支持；偏爱",
+          "pos": "v./n."
+        },
+        {
+          "text": "cheerleader",
+          "meaning": "支持者；声援者",
+          "pos": "n."
+        },
+        {
+          "text": "buy into",
+          "meaning": "认可；接受",
+          "pos": "phr. v."
+        },
+        {
+          "text": "approve",
+          "meaning": "赞同；批准",
+          "pos": "v."
+        },
+        {
+          "text": "welcome",
+          "meaning": "欢迎；乐于接受",
+          "pos": "v."
+        },
+        {
+          "text": "acclaim",
+          "meaning": "称赞；赞扬",
+          "pos": "v./n."
+        },
+        {
+          "text": "praise",
+          "meaning": "赞扬；表扬",
+          "pos": "v./n."
+        },
+        {
+          "text": "applaud",
+          "meaning": "鼓掌；称赞",
+          "pos": "v."
+        },
+        {
+          "text": "commend",
+          "meaning": "称赞；表扬",
+          "pos": "v."
+        },
+        {
+          "text": "passionate about",
+          "meaning": "对……充满热情",
+          "pos": "adj. phr."
+        },
+        {
+          "text": "enthusiastic about",
+          "meaning": "热衷于……",
+          "pos": "adj. phr."
+        }
+      ]
+    },
+    {
+      "id": "criticism",
+      "title": "不满 / 拒绝 / 批评 / 责骂",
+      "meaning": "不满、拒绝、批评、责骂",
+      "words": [
+        {
+          "text": "complain",
+          "meaning": "抱怨；发牢骚",
+          "pos": "v."
+        },
+        {
+          "text": "dismiss",
+          "meaning": "不予理会；驳回",
+          "pos": "v."
+        },
+        {
+          "text": "disapproval",
+          "meaning": "不赞同",
+          "pos": "n."
+        },
+        {
+          "text": "prejudice",
+          "meaning": "偏见；成见",
+          "pos": "n."
+        },
+        {
+          "text": "biased",
+          "meaning": "有偏见的；偏袒的",
+          "pos": "adj."
+        },
+        {
+          "text": "deny",
+          "meaning": "否认；拒绝",
+          "pos": "v."
+        },
+        {
+          "text": "reject",
+          "meaning": "拒绝；驳回",
+          "pos": "v."
+        },
+        {
+          "text": "resist",
+          "meaning": "抵抗；抵制",
+          "pos": "v."
+        },
+        {
+          "text": "oppose",
+          "meaning": "反对",
+          "pos": "v."
+        },
+        {
+          "text": "criticize",
+          "meaning": "批评；指责",
+          "pos": "v."
+        },
+        {
+          "text": "under fire",
+          "meaning": "受到批评；遭到抨击",
+          "pos": "phr."
+        },
+        {
+          "text": "blame",
+          "meaning": "责备；归咎于",
+          "pos": "v./n."
+        },
+        {
+          "text": "accuse",
+          "meaning": "指责；控告",
+          "pos": "v."
+        },
+        {
+          "text": "indict",
+          "meaning": "控诉；起诉",
+          "pos": "v."
+        },
+        {
+          "text": "scold",
+          "meaning": "责骂；训斥",
+          "pos": "v."
+        },
+        {
+          "text": "scorn",
+          "meaning": "鄙视；轻蔑",
+          "pos": "v./n."
+        },
+        {
+          "text": "mock",
+          "meaning": "嘲笑；嘲弄",
+          "pos": "v."
+        },
+        {
+          "text": "make fun of",
+          "meaning": "取笑；嘲弄",
+          "pos": "phr. v."
+        },
+        {
+          "text": "contempt",
+          "meaning": "鄙视；轻蔑",
+          "pos": "n."
+        }
+      ]
+    },
+    {
+      "id": "damage",
+      "title": "阻碍 / 损害 / 限制 / 破坏",
+      "meaning": "阻碍、损害、限制、破坏",
+      "words": [
+        {
+          "text": "damage",
+          "meaning": "损害；损坏",
+          "pos": "v./n."
+        },
+        {
+          "text": "harm",
+          "meaning": "伤害；损害",
+          "pos": "v./n."
+        },
+        {
+          "text": "spoil",
+          "meaning": "破坏；损害",
+          "pos": "v."
+        },
+        {
+          "text": "undercut",
+          "meaning": "削弱；损害",
+          "pos": "v."
+        },
+        {
+          "text": "impair",
+          "meaning": "损害；削弱",
+          "pos": "v."
+        },
+        {
+          "text": "undermine",
+          "meaning": "削弱；损害",
+          "pos": "v."
+        },
+        {
+          "text": "hinder",
+          "meaning": "阻碍；妨碍",
+          "pos": "v."
+        },
+        {
+          "text": "hold back",
+          "meaning": "阻碍；阻止；抑制",
+          "pos": "phr. v."
+        },
+        {
+          "text": "hamper",
+          "meaning": "阻碍；妨碍",
+          "pos": "v."
+        },
+        {
+          "text": "stop",
+          "meaning": "停止；阻止",
+          "pos": "v."
+        },
+        {
+          "text": "restrict",
+          "meaning": "限制；约束",
+          "pos": "v."
+        },
+        {
+          "text": "suppress",
+          "meaning": "抑制；压制",
+          "pos": "v."
+        },
+        {
+          "text": "constraint",
+          "meaning": "限制；约束",
+          "pos": "n."
+        },
+        {
+          "text": "curb",
+          "meaning": "抑制；控制",
+          "pos": "v."
+        }
+      ]
+    },
+    {
+      "id": "finance",
+      "title": "成本 / 价格 / 收入 / 利润 / 金钱",
+      "meaning": "成本、价格、收入、利润、金钱",
+      "words": [
+        {
+          "text": "earnings",
+          "meaning": "收益；盈利",
+          "pos": "n."
+        },
+        {
+          "text": "financial reward",
+          "meaning": "经济回报",
+          "pos": "n. phr."
+        },
+        {
+          "text": "profit",
+          "meaning": "利润；获利",
+          "pos": "n./v."
+        },
+        {
+          "text": "revenue",
+          "meaning": "收入；收益",
+          "pos": "n."
+        },
+        {
+          "text": "income",
+          "meaning": "收入",
+          "pos": "n."
+        },
+        {
+          "text": "subsidy",
+          "meaning": "补贴；津贴",
+          "pos": "n."
+        },
+        {
+          "text": "expense",
+          "meaning": "费用；支出",
+          "pos": "n."
+        },
+        {
+          "text": "expenditure",
+          "meaning": "支出；开支",
+          "pos": "n."
+        },
+        {
+          "text": "cost",
+          "meaning": "成本；花费",
+          "pos": "n./v."
+        },
+        {
+          "text": "price",
+          "meaning": "价格",
+          "pos": "n."
+        },
+        {
+          "text": "tax",
+          "meaning": "税；征税",
+          "pos": "n./v."
+        },
+        {
+          "text": "levy",
+          "meaning": "税款；征收",
+          "pos": "n./v."
+        }
+      ]
+    },
+    {
+      "id": "problem",
+      "title": "问题 / 困难 / 危机 / 压力 / 短缺",
+      "meaning": "问题、困难、危机、压力、短缺",
+      "words": [
+        {
+          "text": "problem",
+          "meaning": "问题",
+          "pos": "n."
+        },
+        {
+          "text": "headache",
+          "meaning": "头疼的问题；头痛",
+          "pos": "n."
+        },
+        {
+          "text": "flaw",
+          "meaning": "缺点；缺陷",
+          "pos": "n."
+        },
+        {
+          "text": "concern",
+          "meaning": "担忧；关心",
+          "pos": "n./v."
+        },
+        {
+          "text": "difficulty",
+          "meaning": "困难",
+          "pos": "n."
+        },
+        {
+          "text": "challenge",
+          "meaning": "挑战；质疑",
+          "pos": "n./v."
+        },
+        {
+          "text": "crisis",
+          "meaning": "危机",
+          "pos": "n."
+        },
+        {
+          "text": "pressure",
+          "meaning": "压力",
+          "pos": "n."
+        },
+        {
+          "text": "shortage",
+          "meaning": "短缺；不足",
+          "pos": "n."
+        },
+        {
+          "text": "gap",
+          "meaning": "缺口；差距",
+          "pos": "n."
+        }
+      ]
+    },
+    {
+      "id": "lack",
+      "title": "不足 / 缺乏 / 有限",
+      "meaning": "不足、缺乏、有限",
+      "words": [
+        {
+          "text": "insufficient",
+          "meaning": "不足的；不充分的",
+          "pos": "adj."
+        },
+        {
+          "text": "deficiency",
+          "meaning": "缺乏；不足",
+          "pos": "n."
+        },
+        {
+          "text": "not enough",
+          "meaning": "不够；不足",
+          "pos": "phr."
+        },
+        {
+          "text": "scarcity",
+          "meaning": "稀缺；不足",
+          "pos": "n."
+        },
+        {
+          "text": "inadequate",
+          "meaning": "不足的；不充分的",
+          "pos": "adj."
+        },
+        {
+          "text": "absence",
+          "meaning": "缺席；缺乏",
+          "pos": "n."
+        },
+        {
+          "text": "dearth",
+          "meaning": "缺乏；稀缺",
+          "pos": "n."
+        },
+        {
+          "text": "shortfall",
+          "meaning": "不足；缺口",
+          "pos": "n."
+        },
+        {
+          "text": "limited",
+          "meaning": "有限的；受限制的",
+          "pos": "adj."
+        },
+        {
+          "text": "lack",
+          "meaning": "缺乏；不足",
+          "pos": "n./v."
+        }
+      ]
+    },
+    {
+      "id": "negation",
+      "title": "否定 / 无 / 不 / 避免",
+      "meaning": "否定、无、不、避免",
+      "words": [
+        {
+          "text": "not",
+          "meaning": "不；没有",
+          "pos": "adv."
+        },
+        {
+          "text": "no",
+          "meaning": "没有；不",
+          "pos": "det./adv."
+        },
+        {
+          "text": "without",
+          "meaning": "没有；无；不带",
+          "pos": "prep."
+        },
+        {
+          "text": "un- / in- / im- / ab- / il-",
+          "meaning": "不；非；偏离常态",
+          "pos": "前缀"
+        },
+        {
+          "text": "avoid",
+          "meaning": "避免；避开",
+          "pos": "v."
+        },
+        {
+          "text": "deny",
+          "meaning": "否认；拒绝",
+          "pos": "v."
+        }
+      ]
+    },
+    {
+      "id": "fairness",
+      "title": "公平 / 平等 / 公正",
+      "meaning": "公平、平等、公正",
+      "words": [
+        {
+          "text": "fair",
+          "meaning": "公平的；公正的",
+          "pos": "adj."
+        },
+        {
+          "text": "equality",
+          "meaning": "平等",
+          "pos": "n."
+        },
+        {
+          "text": "justice",
+          "meaning": "公正；正义",
+          "pos": "n."
+        },
+        {
+          "text": "legitimate",
+          "meaning": "合法的；正当的",
+          "pos": "adj."
+        },
+        {
+          "text": "legitimacy",
+          "meaning": "正当性；合法性",
+          "pos": "n."
+        },
+        {
+          "text": "even",
+          "meaning": "公平的；均等的",
+          "pos": "adj."
+        }
+      ]
+    },
+    {
+      "id": "stop",
+      "title": "停止 / 结束 / 暂停 / 取消 / 废除",
+      "meaning": "停止、结束、暂停、取消、废除",
+      "words": [
+        {
+          "text": "discontinue",
+          "meaning": "停止；中断",
+          "pos": "v."
+        },
+        {
+          "text": "suspend",
+          "meaning": "暂停；悬挂",
+          "pos": "v."
+        },
+        {
+          "text": "cease",
+          "meaning": "停止",
+          "pos": "v."
+        },
+        {
+          "text": "expire",
+          "meaning": "到期；终止",
+          "pos": "v."
+        },
+        {
+          "text": "come to a halt",
+          "meaning": "停止；结束",
+          "pos": "phr. v."
+        },
+        {
+          "text": "stop",
+          "meaning": "停止",
+          "pos": "v./n."
+        },
+        {
+          "text": "put ... on hold",
+          "meaning": "搁置；暂停",
+          "pos": "phr. v."
+        },
+        {
+          "text": "put an end to ...",
+          "meaning": "结束；终止",
+          "pos": "phr. v."
+        },
+        {
+          "text": "scrap",
+          "meaning": "废弃；废料",
+          "pos": "v./n."
+        },
+        {
+          "text": "abolish",
+          "meaning": "废除；取消",
+          "pos": "v."
+        },
+        {
+          "text": "eliminate",
+          "meaning": "消除；取消",
+          "pos": "v."
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "title": "获得 / 接触 / 可获得",
+      "meaning": "获得、接触、可获得",
+      "words": [
+        {
+          "text": "available",
+          "meaning": "可获得的；可用的",
+          "pos": "adj."
+        },
+        {
+          "text": "accessible",
+          "meaning": "可接触的；可获得的；易进入的",
+          "pos": "adj."
+        },
+        {
+          "text": "get",
+          "meaning": "得到；获得",
+          "pos": "v."
+        },
+        {
+          "text": "access",
+          "meaning": "接触；使用机会；获取",
+          "pos": "n./v."
+        },
+        {
+          "text": "availability",
+          "meaning": "可获得性；可用性",
+          "pos": "n."
+        },
+        {
+          "text": "inaccessible",
+          "meaning": "难以获得的；无法进入的",
+          "pos": "adj."
+        }
+      ]
+    }
+  ],
+  "extended": [
+    {
+      "id": "amazing",
+      "title": "Amazing",
+      "meaning": "令人惊叹的；极好的",
+      "words": [
+        {
+          "text": "incredible"
+        },
+        {
+          "text": "unbelievable"
+        },
+        {
+          "text": "improbable"
+        },
+        {
+          "text": "fabulous"
+        },
+        {
+          "text": "wonderful"
+        },
+        {
+          "text": "fantastic"
+        },
+        {
+          "text": "astonishing"
+        },
+        {
+          "text": "astounding"
+        },
+        {
+          "text": "extraordinary"
+        }
+      ]
+    },
+    {
+      "id": "anger",
+      "title": "Anger",
+      "meaning": "愤怒；激怒",
+      "words": [
+        {
+          "text": "enrage"
+        },
+        {
+          "text": "infuriate"
+        },
+        {
+          "text": "arouse"
+        },
+        {
+          "text": "nettle"
+        },
+        {
+          "text": "exasperate"
+        },
+        {
+          "text": "inflame"
+        },
+        {
+          "text": "madden"
+        }
+      ]
+    },
+    {
+      "id": "angry",
+      "title": "Angry",
+      "meaning": "愤怒的；生气的",
+      "words": [
+        {
+          "text": "mad"
+        },
+        {
+          "text": "furious"
+        },
+        {
+          "text": "enraged"
+        },
+        {
+          "text": "excited"
+        },
+        {
+          "text": "wrathful"
+        },
+        {
+          "text": "indignant"
+        },
+        {
+          "text": "exasperated"
+        },
+        {
+          "text": "aroused"
+        },
+        {
+          "text": "inflamed"
+        }
+      ]
+    },
+    {
+      "id": "answer",
+      "title": "Answer",
+      "meaning": "回答；回应",
+      "words": [
+        {
+          "text": "reply"
+        },
+        {
+          "text": "respond"
+        },
+        {
+          "text": "retort"
+        },
+        {
+          "text": "acknowledge"
+        }
+      ]
+    },
+    {
+      "id": "ask",
+      "title": "Ask",
+      "meaning": "询问；请求",
+      "words": [
+        {
+          "text": "question"
+        },
+        {
+          "text": "inquire of"
+        },
+        {
+          "text": "seek information from"
+        },
+        {
+          "text": "put a question to"
+        },
+        {
+          "text": "demand"
+        },
+        {
+          "text": "request"
+        },
+        {
+          "text": "expect"
+        },
+        {
+          "text": "inquire"
+        },
+        {
+          "text": "query"
+        },
+        {
+          "text": "interrogate"
+        },
+        {
+          "text": "examine"
+        },
+        {
+          "text": "quiz"
+        }
+      ]
+    },
+    {
+      "id": "awful",
+      "title": "Awful",
+      "meaning": "糟糕的；可怕的",
+      "words": [
+        {
+          "text": "dreadful"
+        },
+        {
+          "text": "terrible"
+        },
+        {
+          "text": "abominable"
+        },
+        {
+          "text": "bad"
+        },
+        {
+          "text": "poor"
+        },
+        {
+          "text": "unpleasant"
+        }
+      ]
+    },
+    {
+      "id": "bad",
+      "title": "Bad",
+      "meaning": "坏的；有害的；糟糕的",
+      "words": [
+        {
+          "text": "evil"
+        },
+        {
+          "text": "immoral"
+        },
+        {
+          "text": "wicked"
+        },
+        {
+          "text": "corrupt"
+        },
+        {
+          "text": "sinful"
+        },
+        {
+          "text": "depraved"
+        },
+        {
+          "text": "rotten"
+        },
+        {
+          "text": "contaminated"
+        },
+        {
+          "text": "spoiled"
+        },
+        {
+          "text": "tainted"
+        },
+        {
+          "text": "harmful"
+        },
+        {
+          "text": "injurious"
+        },
+        {
+          "text": "unfavorable"
+        },
+        {
+          "text": "defective"
+        },
+        {
+          "text": "inferior"
+        },
+        {
+          "text": "imperfect"
+        },
+        {
+          "text": "substandard"
+        },
+        {
+          "text": "faulty"
+        },
+        {
+          "text": "improper"
+        },
+        {
+          "text": "inappropriate"
+        },
+        {
+          "text": "unsuitable"
+        },
+        {
+          "text": "disagreeable"
+        },
+        {
+          "text": "unpleasant"
+        },
+        {
+          "text": "cross"
+        },
+        {
+          "text": "nasty"
+        },
+        {
+          "text": "unfriendly"
+        },
+        {
+          "text": "irascible"
+        },
+        {
+          "text": "horrible"
+        },
+        {
+          "text": "atrocious"
+        },
+        {
+          "text": "outrageous"
+        },
+        {
+          "text": "scandalous"
+        },
+        {
+          "text": "infamous"
+        },
+        {
+          "text": "wrong"
+        },
+        {
+          "text": "noxious"
+        },
+        {
+          "text": "sinister"
+        },
+        {
+          "text": "putrid"
+        },
+        {
+          "text": "snide"
+        },
+        {
+          "text": "deplorable"
+        },
+        {
+          "text": "dismal"
+        },
+        {
+          "text": "gross"
+        },
+        {
+          "text": "heinous"
+        },
+        {
+          "text": "nefarious"
+        },
+        {
+          "text": "base"
+        },
+        {
+          "text": "obnoxious"
+        },
+        {
+          "text": "detestable"
+        },
+        {
+          "text": "despicable"
+        },
+        {
+          "text": "contemptible"
+        },
+        {
+          "text": "foul"
+        },
+        {
+          "text": "rank"
+        },
+        {
+          "text": "ghastly"
+        },
+        {
+          "text": "execrable"
+        }
+      ]
+    },
+    {
+      "id": "beautiful",
+      "title": "Beautiful",
+      "meaning": "美丽的；漂亮的",
+      "words": [
+        {
+          "text": "pretty"
+        },
+        {
+          "text": "lovely"
+        },
+        {
+          "text": "handsome"
+        },
+        {
+          "text": "attractive"
+        },
+        {
+          "text": "gorgeous"
+        },
+        {
+          "text": "dazzling"
+        },
+        {
+          "text": "splendid"
+        },
+        {
+          "text": "magnificent"
+        },
+        {
+          "text": "comely"
+        },
+        {
+          "text": "fair"
+        },
+        {
+          "text": "ravishing"
+        },
+        {
+          "text": "graceful"
+        },
+        {
+          "text": "elegant"
+        },
+        {
+          "text": "fine"
+        },
+        {
+          "text": "exquisite"
+        },
+        {
+          "text": "aesthetic"
+        },
+        {
+          "text": "pleasing"
+        },
+        {
+          "text": "shapely"
+        },
+        {
+          "text": "delicate"
+        },
+        {
+          "text": "stunning"
+        },
+        {
+          "text": "glorious"
+        },
+        {
+          "text": "heavenly"
+        },
+        {
+          "text": "resplendent"
+        },
+        {
+          "text": "radiant"
+        },
+        {
+          "text": "glowing"
+        },
+        {
+          "text": "blooming"
+        },
+        {
+          "text": "sparkling"
+        }
+      ]
+    },
+    {
+      "id": "begin",
+      "title": "Begin",
+      "meaning": "开始；启动",
+      "words": [
+        {
+          "text": "start"
+        },
+        {
+          "text": "open"
+        },
+        {
+          "text": "launch"
+        },
+        {
+          "text": "initiate"
+        },
+        {
+          "text": "commence"
+        },
+        {
+          "text": "inaugurate"
+        },
+        {
+          "text": "originate"
+        }
+      ]
+    },
+    {
+      "id": "big",
+      "title": "Big",
+      "meaning": "大的；巨大的",
+      "words": [
+        {
+          "text": "enormous"
+        },
+        {
+          "text": "huge"
+        },
+        {
+          "text": "immense"
+        },
+        {
+          "text": "gigantic"
+        },
+        {
+          "text": "vast"
+        },
+        {
+          "text": "colossal"
+        },
+        {
+          "text": "gargantuan"
+        },
+        {
+          "text": "large"
+        },
+        {
+          "text": "sizable"
+        },
+        {
+          "text": "grand"
+        },
+        {
+          "text": "great"
+        },
+        {
+          "text": "tall"
+        },
+        {
+          "text": "substantial"
+        },
+        {
+          "text": "mammoth"
+        },
+        {
+          "text": "astronomical"
+        },
+        {
+          "text": "ample"
+        },
+        {
+          "text": "broad"
+        },
+        {
+          "text": "expansive"
+        },
+        {
+          "text": "spacious"
+        },
+        {
+          "text": "stout"
+        },
+        {
+          "text": "tremendous"
+        },
+        {
+          "text": "titanic"
+        },
+        {
+          "text": "mountainous"
+        }
+      ]
+    },
+    {
+      "id": "brave",
+      "title": "Brave",
+      "meaning": "勇敢的；无畏的",
+      "words": [
+        {
+          "text": "courageous"
+        },
+        {
+          "text": "fearless"
+        },
+        {
+          "text": "dauntless"
+        },
+        {
+          "text": "intrepid"
+        },
+        {
+          "text": "plucky"
+        },
+        {
+          "text": "daring"
+        },
+        {
+          "text": "heroic"
+        },
+        {
+          "text": "valorous"
+        },
+        {
+          "text": "audacious"
+        },
+        {
+          "text": "bold"
+        },
+        {
+          "text": "gallant"
+        },
+        {
+          "text": "valiant"
+        },
+        {
+          "text": "doughty"
+        },
+        {
+          "text": "mettlesome"
+        }
+      ]
+    },
+    {
+      "id": "break",
+      "title": "Break",
+      "meaning": "打破；破坏；断裂",
+      "words": [
+        {
+          "text": "fracture"
+        },
+        {
+          "text": "rupture"
+        },
+        {
+          "text": "shatter"
+        },
+        {
+          "text": "smash"
+        },
+        {
+          "text": "wreck"
+        },
+        {
+          "text": "crash"
+        },
+        {
+          "text": "demolish"
+        },
+        {
+          "text": "atomize"
+        }
+      ]
+    },
+    {
+      "id": "bright",
+      "title": "Bright",
+      "meaning": "明亮的；聪明的",
+      "words": [
+        {
+          "text": "shining"
+        },
+        {
+          "text": "shiny"
+        },
+        {
+          "text": "gleaming"
+        },
+        {
+          "text": "brilliant"
+        },
+        {
+          "text": "sparkling"
+        },
+        {
+          "text": "shimmering"
+        },
+        {
+          "text": "radiant"
+        },
+        {
+          "text": "vivid"
+        },
+        {
+          "text": "colorful"
+        },
+        {
+          "text": "lustrous"
+        },
+        {
+          "text": "luminous"
+        },
+        {
+          "text": "incandescent"
+        },
+        {
+          "text": "intelligent"
+        },
+        {
+          "text": "knowing"
+        },
+        {
+          "text": "quick-witted"
+        },
+        {
+          "text": "smart"
+        },
+        {
+          "text": "intellectual"
+        }
+      ]
+    },
+    {
+      "id": "calm",
+      "title": "Calm",
+      "meaning": "平静的；冷静的",
+      "words": [
+        {
+          "text": "quiet"
+        },
+        {
+          "text": "peaceful"
+        },
+        {
+          "text": "still"
+        },
+        {
+          "text": "tranquil"
+        },
+        {
+          "text": "mild"
+        },
+        {
+          "text": "serene"
+        },
+        {
+          "text": "smooth"
+        },
+        {
+          "text": "composed"
+        },
+        {
+          "text": "collected"
+        },
+        {
+          "text": "unruffled"
+        },
+        {
+          "text": "level-headed"
+        },
+        {
+          "text": "unexcited"
+        },
+        {
+          "text": "detached"
+        },
+        {
+          "text": "aloof"
+        }
+      ]
+    },
+    {
+      "id": "come",
+      "title": "Come",
+      "meaning": "来；到达；接近",
+      "words": [
+        {
+          "text": "approach"
+        },
+        {
+          "text": "advance"
+        },
+        {
+          "text": "near"
+        },
+        {
+          "text": "arrive"
+        },
+        {
+          "text": "reach"
+        }
+      ]
+    },
+    {
+      "id": "cool",
+      "title": "Cool",
+      "meaning": "凉爽的；冷的",
+      "words": [
+        {
+          "text": "chilly"
+        },
+        {
+          "text": "cold"
+        },
+        {
+          "text": "frosty"
+        },
+        {
+          "text": "wintry"
+        },
+        {
+          "text": "icy"
+        },
+        {
+          "text": "frigid"
+        }
+      ]
+    },
+    {
+      "id": "crooked",
+      "title": "Crooked",
+      "meaning": "弯曲的；歪斜的",
+      "words": [
+        {
+          "text": "bent"
+        },
+        {
+          "text": "twisted"
+        },
+        {
+          "text": "curved"
+        },
+        {
+          "text": "hooked"
+        },
+        {
+          "text": "zigzag"
+        }
+      ]
+    },
+    {
+      "id": "cry",
+      "title": "Cry",
+      "meaning": "哭喊；叫喊；哭泣",
+      "words": [
+        {
+          "text": "shout"
+        },
+        {
+          "text": "yell"
+        },
+        {
+          "text": "yowl"
+        },
+        {
+          "text": "scream"
+        },
+        {
+          "text": "roar"
+        },
+        {
+          "text": "bellow"
+        },
+        {
+          "text": "weep"
+        },
+        {
+          "text": "wail"
+        },
+        {
+          "text": "sob"
+        },
+        {
+          "text": "bawl"
+        }
+      ]
+    },
+    {
+      "id": "cut",
+      "title": "Cut",
+      "meaning": "切；割；削减",
+      "words": [
+        {
+          "text": "gash"
+        },
+        {
+          "text": "slash"
+        },
+        {
+          "text": "prick"
+        },
+        {
+          "text": "nick"
+        },
+        {
+          "text": "sever"
+        },
+        {
+          "text": "slice"
+        },
+        {
+          "text": "carve"
+        },
+        {
+          "text": "cleave"
+        },
+        {
+          "text": "slit"
+        },
+        {
+          "text": "chop"
+        },
+        {
+          "text": "crop"
+        },
+        {
+          "text": "lop"
+        },
+        {
+          "text": "reduce"
+        }
+      ]
+    },
+    {
+      "id": "dangerous",
+      "title": "Dangerous",
+      "meaning": "危险的",
+      "words": [
+        {
+          "text": "perilous"
+        },
+        {
+          "text": "hazardous"
+        },
+        {
+          "text": "risky"
+        },
+        {
+          "text": "uncertain"
+        },
+        {
+          "text": "unsafe"
+        }
+      ]
+    },
+    {
+      "id": "dark",
+      "title": "Dark",
+      "meaning": "黑暗的；昏暗的；悲伤的",
+      "words": [
+        {
+          "text": "shadowy"
+        },
+        {
+          "text": "unlit"
+        },
+        {
+          "text": "murky"
+        },
+        {
+          "text": "gloomy"
+        },
+        {
+          "text": "dim"
+        },
+        {
+          "text": "dusky"
+        },
+        {
+          "text": "shaded"
+        },
+        {
+          "text": "sunless"
+        },
+        {
+          "text": "black"
+        },
+        {
+          "text": "dismal"
+        },
+        {
+          "text": "sad"
+        }
+      ]
+    },
+    {
+      "id": "decide",
+      "title": "Decide",
+      "meaning": "决定；选定",
+      "words": [
+        {
+          "text": "determine"
+        },
+        {
+          "text": "settle"
+        },
+        {
+          "text": "choose"
+        },
+        {
+          "text": "resolve"
+        }
+      ]
+    },
+    {
+      "id": "definite",
+      "title": "Definite",
+      "meaning": "确定的；明确的",
+      "words": [
+        {
+          "text": "certain"
+        },
+        {
+          "text": "sure"
+        },
+        {
+          "text": "positive"
+        },
+        {
+          "text": "determined"
+        },
+        {
+          "text": "clear"
+        },
+        {
+          "text": "distinct"
+        },
+        {
+          "text": "obvious"
+        }
+      ]
+    },
+    {
+      "id": "delicious",
+      "title": "Delicious",
+      "meaning": "美味的；可口的",
+      "words": [
+        {
+          "text": "savory"
+        },
+        {
+          "text": "delectable"
+        },
+        {
+          "text": "appetizing"
+        },
+        {
+          "text": "luscious"
+        },
+        {
+          "text": "scrumptious"
+        },
+        {
+          "text": "palatable"
+        },
+        {
+          "text": "delightful"
+        },
+        {
+          "text": "enjoyable"
+        },
+        {
+          "text": "toothsome"
+        },
+        {
+          "text": "exquisite"
+        }
+      ]
+    },
+    {
+      "id": "describe",
+      "title": "Describe",
+      "meaning": "描述；描绘",
+      "words": [
+        {
+          "text": "portray"
+        },
+        {
+          "text": "characterize"
+        },
+        {
+          "text": "picture"
+        },
+        {
+          "text": "narrate"
+        },
+        {
+          "text": "relate"
+        },
+        {
+          "text": "recount"
+        },
+        {
+          "text": "represent"
+        },
+        {
+          "text": "report"
+        },
+        {
+          "text": "record"
+        }
+      ]
+    },
+    {
+      "id": "destroy",
+      "title": "Destroy",
+      "meaning": "摧毁；破坏",
+      "words": [
+        {
+          "text": "ruin"
+        },
+        {
+          "text": "demolish"
+        },
+        {
+          "text": "raze"
+        },
+        {
+          "text": "waste"
+        },
+        {
+          "text": "kill"
+        },
+        {
+          "text": "slay"
+        },
+        {
+          "text": "end"
+        },
+        {
+          "text": "extinguish"
+        }
+      ]
+    },
+    {
+      "id": "difference",
+      "title": "Difference",
+      "meaning": "差异；不同",
+      "words": [
+        {
+          "text": "disagreement"
+        },
+        {
+          "text": "inequity"
+        },
+        {
+          "text": "contrast"
+        },
+        {
+          "text": "dissimilarity"
+        },
+        {
+          "text": "incompatibility"
+        }
+      ]
+    },
+    {
+      "id": "do",
+      "title": "Do",
+      "meaning": "做；执行；完成",
+      "words": [
+        {
+          "text": "execute"
+        },
+        {
+          "text": "enact"
+        },
+        {
+          "text": "carry out"
+        },
+        {
+          "text": "finish"
+        },
+        {
+          "text": "conclude"
+        },
+        {
+          "text": "effect"
+        },
+        {
+          "text": "accomplish"
+        },
+        {
+          "text": "achieve"
+        },
+        {
+          "text": "attain"
+        }
+      ]
+    },
+    {
+      "id": "dull",
+      "title": "Dull",
+      "meaning": "枯燥的；迟钝的；单调的",
+      "words": [
+        {
+          "text": "boring"
+        },
+        {
+          "text": "tiring"
+        },
+        {
+          "text": "tiresome"
+        },
+        {
+          "text": "uninteresting"
+        },
+        {
+          "text": "slow"
+        },
+        {
+          "text": "dumb"
+        },
+        {
+          "text": "stupid"
+        },
+        {
+          "text": "unimaginative"
+        },
+        {
+          "text": "lifeless"
+        },
+        {
+          "text": "dead"
+        },
+        {
+          "text": "insensible"
+        },
+        {
+          "text": "tedious"
+        },
+        {
+          "text": "wearisome"
+        },
+        {
+          "text": "listless"
+        },
+        {
+          "text": "expressionless"
+        },
+        {
+          "text": "plain"
+        },
+        {
+          "text": "monotonous"
+        },
+        {
+          "text": "humdrum"
+        },
+        {
+          "text": "dreary"
+        }
+      ]
+    },
+    {
+      "id": "eager",
+      "title": "Eager",
+      "meaning": "渴望的；热切的",
+      "words": [
+        {
+          "text": "keen"
+        },
+        {
+          "text": "fervent"
+        },
+        {
+          "text": "enthusiastic"
+        },
+        {
+          "text": "involved"
+        },
+        {
+          "text": "interested"
+        },
+        {
+          "text": "alive to"
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "title": "End",
+      "meaning": "结束；终止",
+      "words": [
+        {
+          "text": "stop"
+        },
+        {
+          "text": "finish"
+        },
+        {
+          "text": "terminate"
+        },
+        {
+          "text": "conclude"
+        },
+        {
+          "text": "close"
+        },
+        {
+          "text": "halt"
+        },
+        {
+          "text": "cessation"
+        },
+        {
+          "text": "discontinuance"
+        }
+      ]
+    },
+    {
+      "id": "enjoy",
+      "title": "Enjoy",
+      "meaning": "享受；欣赏；喜爱",
+      "words": [
+        {
+          "text": "appreciate"
+        },
+        {
+          "text": "delight in"
+        },
+        {
+          "text": "be pleased"
+        },
+        {
+          "text": "indulge in"
+        },
+        {
+          "text": "luxuriate in"
+        },
+        {
+          "text": "bask in"
+        },
+        {
+          "text": "relish"
+        },
+        {
+          "text": "devour"
+        },
+        {
+          "text": "savor"
+        },
+        {
+          "text": "like"
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "title": "Explain",
+      "meaning": "解释；说明",
+      "words": [
+        {
+          "text": "elaborate"
+        },
+        {
+          "text": "clarify"
+        },
+        {
+          "text": "define"
+        },
+        {
+          "text": "interpret"
+        },
+        {
+          "text": "justify"
+        },
+        {
+          "text": "account for"
+        }
+      ]
+    },
+    {
+      "id": "fair",
+      "title": "Fair",
+      "meaning": "公平的；公正的",
+      "words": [
+        {
+          "text": "just"
+        },
+        {
+          "text": "impartial"
+        },
+        {
+          "text": "unbiased"
+        },
+        {
+          "text": "objective"
+        },
+        {
+          "text": "unprejudiced"
+        },
+        {
+          "text": "honest"
+        }
+      ]
+    },
+    {
+      "id": "fall",
+      "title": "Fall",
+      "meaning": "落下；下降",
+      "words": [
+        {
+          "text": "drop"
+        },
+        {
+          "text": "descend"
+        },
+        {
+          "text": "plunge"
+        },
+        {
+          "text": "topple"
+        },
+        {
+          "text": "tumble"
+        }
+      ]
+    },
+    {
+      "id": "false",
+      "title": "False",
+      "meaning": "虚假的；错误的",
+      "words": [
+        {
+          "text": "fake"
+        },
+        {
+          "text": "fraudulent"
+        },
+        {
+          "text": "counterfeit"
+        },
+        {
+          "text": "spurious"
+        },
+        {
+          "text": "untrue"
+        },
+        {
+          "text": "unfounded"
+        },
+        {
+          "text": "erroneous"
+        },
+        {
+          "text": "deceptive"
+        },
+        {
+          "text": "groundless"
+        },
+        {
+          "text": "fallacious"
+        }
+      ]
+    },
+    {
+      "id": "famous",
+      "title": "Famous",
+      "meaning": "著名的；有名的",
+      "words": [
+        {
+          "text": "well-known"
+        },
+        {
+          "text": "renowned"
+        },
+        {
+          "text": "celebrated"
+        },
+        {
+          "text": "famed"
+        },
+        {
+          "text": "eminent"
+        },
+        {
+          "text": "illustrious"
+        },
+        {
+          "text": "distinguished"
+        },
+        {
+          "text": "noted"
+        },
+        {
+          "text": "notorious"
+        }
+      ]
+    },
+    {
+      "id": "fast",
+      "title": "Fast",
+      "meaning": "快的；迅速地",
+      "words": [
+        {
+          "text": "quick"
+        },
+        {
+          "text": "rapid"
+        },
+        {
+          "text": "speedy"
+        },
+        {
+          "text": "fleet"
+        },
+        {
+          "text": "hasty"
+        },
+        {
+          "text": "snappy"
+        },
+        {
+          "text": "mercurial"
+        },
+        {
+          "text": "swiftly"
+        },
+        {
+          "text": "rapidly"
+        },
+        {
+          "text": "quickly"
+        },
+        {
+          "text": "snappily"
+        },
+        {
+          "text": "speedily"
+        },
+        {
+          "text": "lickety-split"
+        },
+        {
+          "text": "posthaste"
+        },
+        {
+          "text": "hastily"
+        },
+        {
+          "text": "expeditiously"
+        },
+        {
+          "text": "like a flash"
+        }
+      ]
+    },
+    {
+      "id": "fat",
+      "title": "Fat",
+      "meaning": "胖的；丰满的；肥大的",
+      "words": [
+        {
+          "text": "stout"
+        },
+        {
+          "text": "corpulent"
+        },
+        {
+          "text": "fleshy"
+        },
+        {
+          "text": "beefy"
+        },
+        {
+          "text": "paunchy"
+        },
+        {
+          "text": "plump"
+        },
+        {
+          "text": "full"
+        },
+        {
+          "text": "rotund"
+        },
+        {
+          "text": "tubby"
+        },
+        {
+          "text": "pudgy"
+        },
+        {
+          "text": "chubby"
+        },
+        {
+          "text": "chunky"
+        },
+        {
+          "text": "burly"
+        },
+        {
+          "text": "bulky"
+        },
+        {
+          "text": "elephantine"
+        }
+      ]
+    },
+    {
+      "id": "fear",
+      "title": "Fear",
+      "meaning": "恐惧；担忧",
+      "words": [
+        {
+          "text": "fright"
+        },
+        {
+          "text": "dread"
+        },
+        {
+          "text": "terror"
+        },
+        {
+          "text": "alarm"
+        },
+        {
+          "text": "dismay"
+        },
+        {
+          "text": "anxiety"
+        },
+        {
+          "text": "scare"
+        },
+        {
+          "text": "awe"
+        },
+        {
+          "text": "horror"
+        },
+        {
+          "text": "panic"
+        },
+        {
+          "text": "apprehension"
+        }
+      ]
+    },
+    {
+      "id": "fly",
+      "title": "Fly",
+      "meaning": "飞；飞行；滑翔",
+      "words": [
+        {
+          "text": "soar"
+        },
+        {
+          "text": "hover"
+        },
+        {
+          "text": "flit"
+        },
+        {
+          "text": "wing"
+        },
+        {
+          "text": "flee"
+        },
+        {
+          "text": "waft"
+        },
+        {
+          "text": "glide"
+        },
+        {
+          "text": "coast"
+        },
+        {
+          "text": "skim"
+        },
+        {
+          "text": "sail"
+        },
+        {
+          "text": "cruise"
+        }
+      ]
+    },
+    {
+      "id": "funny",
+      "title": "Funny",
+      "meaning": "有趣的；滑稽的",
+      "words": [
+        {
+          "text": "humorous"
+        },
+        {
+          "text": "amusing"
+        },
+        {
+          "text": "droll"
+        },
+        {
+          "text": "comic"
+        },
+        {
+          "text": "comical"
+        },
+        {
+          "text": "laughable"
+        },
+        {
+          "text": "silly"
+        }
+      ]
+    },
+    {
+      "id": "get",
+      "title": "Get",
+      "meaning": "得到；获得；取得",
+      "words": [
+        {
+          "text": "acquire"
+        },
+        {
+          "text": "obtain"
+        },
+        {
+          "text": "secure"
+        },
+        {
+          "text": "procure"
+        },
+        {
+          "text": "gain"
+        },
+        {
+          "text": "fetch"
+        },
+        {
+          "text": "find"
+        },
+        {
+          "text": "score"
+        },
+        {
+          "text": "accumulate"
+        },
+        {
+          "text": "win"
+        },
+        {
+          "text": "earn"
+        },
+        {
+          "text": "rep"
+        },
+        {
+          "text": "catch"
+        },
+        {
+          "text": "net"
+        },
+        {
+          "text": "bag"
+        },
+        {
+          "text": "derive"
+        },
+        {
+          "text": "collect"
+        },
+        {
+          "text": "gather"
+        },
+        {
+          "text": "glean"
+        },
+        {
+          "text": "pick up"
+        },
+        {
+          "text": "accept"
+        },
+        {
+          "text": "come by"
+        },
+        {
+          "text": "regain"
+        },
+        {
+          "text": "salvage"
+        }
+      ]
+    },
+    {
+      "id": "go",
+      "title": "Go",
+      "meaning": "去；移动；消失",
+      "words": [
+        {
+          "text": "recede"
+        },
+        {
+          "text": "depart"
+        },
+        {
+          "text": "fade"
+        },
+        {
+          "text": "disappear"
+        },
+        {
+          "text": "move"
+        },
+        {
+          "text": "travel"
+        },
+        {
+          "text": "proceed"
+        }
+      ]
+    },
+    {
+      "id": "good",
+      "title": "Good",
+      "meaning": "好的；优秀的；有益的",
+      "words": [
+        {
+          "text": "excellent"
+        },
+        {
+          "text": "fine"
+        },
+        {
+          "text": "superior"
+        },
+        {
+          "text": "wonderful"
+        },
+        {
+          "text": "marvelous"
+        },
+        {
+          "text": "qualified"
+        },
+        {
+          "text": "suited"
+        },
+        {
+          "text": "suitable"
+        },
+        {
+          "text": "apt"
+        },
+        {
+          "text": "proper"
+        },
+        {
+          "text": "capable"
+        },
+        {
+          "text": "generous"
+        },
+        {
+          "text": "kindly"
+        },
+        {
+          "text": "friendly"
+        },
+        {
+          "text": "gracious"
+        },
+        {
+          "text": "obliging"
+        },
+        {
+          "text": "pleasant"
+        },
+        {
+          "text": "agreeable"
+        },
+        {
+          "text": "pleasurable"
+        },
+        {
+          "text": "satisfactory"
+        },
+        {
+          "text": "well-behaved"
+        },
+        {
+          "text": "obedient"
+        },
+        {
+          "text": "honorable"
+        },
+        {
+          "text": "reliable"
+        },
+        {
+          "text": "trustworthy"
+        },
+        {
+          "text": "safe"
+        },
+        {
+          "text": "favorable"
+        },
+        {
+          "text": "profitable"
+        },
+        {
+          "text": "advantageous"
+        },
+        {
+          "text": "righteous"
+        },
+        {
+          "text": "expedient"
+        },
+        {
+          "text": "helpful"
+        },
+        {
+          "text": "valid"
+        },
+        {
+          "text": "genuine"
+        },
+        {
+          "text": "ample"
+        },
+        {
+          "text": "salubrious"
+        },
+        {
+          "text": "estimable"
+        },
+        {
+          "text": "beneficial"
+        },
+        {
+          "text": "splendid"
+        },
+        {
+          "text": "great"
+        },
+        {
+          "text": "noble"
+        },
+        {
+          "text": "worthy"
+        },
+        {
+          "text": "first-rate"
+        },
+        {
+          "text": "top-notch"
+        },
+        {
+          "text": "grand"
+        },
+        {
+          "text": "sterling"
+        },
+        {
+          "text": "superb"
+        },
+        {
+          "text": "respectable"
+        },
+        {
+          "text": "edifying"
+        }
+      ]
+    },
+    {
+      "id": "great",
+      "title": "Great",
+      "meaning": "伟大的；杰出的；重要的",
+      "words": [
+        {
+          "text": "noteworthy"
+        },
+        {
+          "text": "worthy"
+        },
+        {
+          "text": "distinguished"
+        },
+        {
+          "text": "remarkable"
+        },
+        {
+          "text": "grand"
+        },
+        {
+          "text": "considerable"
+        },
+        {
+          "text": "powerful"
+        },
+        {
+          "text": "much"
+        },
+        {
+          "text": "mighty"
+        }
+      ]
+    },
+    {
+      "id": "gross",
+      "title": "Gross",
+      "meaning": "粗俗的；严重的；总的",
+      "words": [
+        {
+          "text": "improper"
+        },
+        {
+          "text": "rude"
+        },
+        {
+          "text": "coarse"
+        },
+        {
+          "text": "indecent"
+        },
+        {
+          "text": "crude"
+        },
+        {
+          "text": "vulgar"
+        },
+        {
+          "text": "outrageous"
+        },
+        {
+          "text": "extreme"
+        },
+        {
+          "text": "grievous"
+        },
+        {
+          "text": "shameful"
+        },
+        {
+          "text": "uncouth"
+        },
+        {
+          "text": "obscene"
+        },
+        {
+          "text": "low"
+        }
+      ]
+    },
+    {
+      "id": "happy",
+      "title": "Happy",
+      "meaning": "快乐的；幸福的",
+      "words": [
+        {
+          "text": "pleased"
+        },
+        {
+          "text": "contented"
+        },
+        {
+          "text": "satisfied"
+        },
+        {
+          "text": "delighted"
+        },
+        {
+          "text": "elated"
+        },
+        {
+          "text": "joyful"
+        },
+        {
+          "text": "cheerful"
+        },
+        {
+          "text": "ecstatic"
+        },
+        {
+          "text": "jubilant"
+        },
+        {
+          "text": "gay"
+        },
+        {
+          "text": "tickled"
+        },
+        {
+          "text": "gratified"
+        },
+        {
+          "text": "glad"
+        },
+        {
+          "text": "blissful"
+        },
+        {
+          "text": "overjoyed"
+        }
+      ]
+    },
+    {
+      "id": "hate",
+      "title": "Hate",
+      "meaning": "憎恨；厌恶",
+      "words": [
+        {
+          "text": "despise"
+        },
+        {
+          "text": "loathe"
+        },
+        {
+          "text": "detest"
+        },
+        {
+          "text": "abhor"
+        },
+        {
+          "text": "disfavor"
+        },
+        {
+          "text": "dislike"
+        },
+        {
+          "text": "disapprove"
+        },
+        {
+          "text": "abominate"
+        }
+      ]
+    },
+    {
+      "id": "have",
+      "title": "Have",
+      "meaning": "有；拥有；包含",
+      "words": [
+        {
+          "text": "hold"
+        },
+        {
+          "text": "possess"
+        },
+        {
+          "text": "own"
+        },
+        {
+          "text": "contain"
+        },
+        {
+          "text": "acquire"
+        },
+        {
+          "text": "gain"
+        },
+        {
+          "text": "maintain"
+        },
+        {
+          "text": "believe"
+        },
+        {
+          "text": "bear"
+        },
+        {
+          "text": "beget"
+        },
+        {
+          "text": "occupy"
+        },
+        {
+          "text": "absorb"
+        },
+        {
+          "text": "fill"
+        },
+        {
+          "text": "enjoy"
+        }
+      ]
+    },
+    {
+      "id": "help",
+      "title": "Help",
+      "meaning": "帮助；援助",
+      "words": [
+        {
+          "text": "aid"
+        },
+        {
+          "text": "assist"
+        },
+        {
+          "text": "support"
+        },
+        {
+          "text": "encourage"
+        },
+        {
+          "text": "back"
+        },
+        {
+          "text": "wait on"
+        },
+        {
+          "text": "attend"
+        },
+        {
+          "text": "serve"
+        },
+        {
+          "text": "relieve"
+        },
+        {
+          "text": "succor"
+        },
+        {
+          "text": "benefit"
+        },
+        {
+          "text": "befriend"
+        },
+        {
+          "text": "abet"
+        }
+      ]
+    },
+    {
+      "id": "hide",
+      "title": "Hide",
+      "meaning": "隐藏；遮掩",
+      "words": [
+        {
+          "text": "conceal"
+        },
+        {
+          "text": "cover"
+        },
+        {
+          "text": "mask"
+        },
+        {
+          "text": "cloak"
+        },
+        {
+          "text": "camouflage"
+        },
+        {
+          "text": "screen"
+        },
+        {
+          "text": "shroud"
+        },
+        {
+          "text": "veil"
+        }
+      ]
+    },
+    {
+      "id": "hurry",
+      "title": "Hurry",
+      "meaning": "匆忙；赶紧；加速",
+      "words": [
+        {
+          "text": "rush"
+        },
+        {
+          "text": "run"
+        },
+        {
+          "text": "speed"
+        },
+        {
+          "text": "race"
+        },
+        {
+          "text": "hasten"
+        },
+        {
+          "text": "urge"
+        },
+        {
+          "text": "accelerate"
+        },
+        {
+          "text": "bustle"
+        }
+      ]
+    },
+    {
+      "id": "hurt",
+      "title": "Hurt",
+      "meaning": "伤害；使疼痛",
+      "words": [
+        {
+          "text": "damage"
+        },
+        {
+          "text": "harm"
+        },
+        {
+          "text": "injure"
+        },
+        {
+          "text": "wound"
+        },
+        {
+          "text": "distress"
+        },
+        {
+          "text": "afflict"
+        },
+        {
+          "text": "pain"
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "title": "Idea",
+      "meaning": "想法；主意；观念",
+      "words": [
+        {
+          "text": "thought"
+        },
+        {
+          "text": "concept"
+        },
+        {
+          "text": "conception"
+        },
+        {
+          "text": "notion"
+        },
+        {
+          "text": "understanding"
+        },
+        {
+          "text": "opinion"
+        },
+        {
+          "text": "plan"
+        },
+        {
+          "text": "view"
+        },
+        {
+          "text": "belief"
+        }
+      ]
+    },
+    {
+      "id": "important",
+      "title": "Important",
+      "meaning": "重要的；关键的",
+      "words": [
+        {
+          "text": "necessary"
+        },
+        {
+          "text": "vital"
+        },
+        {
+          "text": "critical"
+        },
+        {
+          "text": "indispensable"
+        },
+        {
+          "text": "valuable"
+        },
+        {
+          "text": "essential"
+        },
+        {
+          "text": "significant"
+        },
+        {
+          "text": "primary"
+        },
+        {
+          "text": "principal"
+        },
+        {
+          "text": "considerable"
+        },
+        {
+          "text": "famous"
+        },
+        {
+          "text": "distinguished"
+        },
+        {
+          "text": "notable"
+        },
+        {
+          "text": "well-known"
+        }
+      ]
+    },
+    {
+      "id": "interesting",
+      "title": "Interesting",
+      "meaning": "有趣的；引人入胜的",
+      "words": [
+        {
+          "text": "fascinating"
+        },
+        {
+          "text": "engaging"
+        },
+        {
+          "text": "sharp"
+        },
+        {
+          "text": "keen"
+        },
+        {
+          "text": "bright"
+        },
+        {
+          "text": "intelligent"
+        },
+        {
+          "text": "animated"
+        },
+        {
+          "text": "spirited"
+        },
+        {
+          "text": "attractive"
+        },
+        {
+          "text": "inviting"
+        },
+        {
+          "text": "intriguing"
+        },
+        {
+          "text": "provocative"
+        },
+        {
+          "text": "though-provoking"
+        },
+        {
+          "text": "challenging"
+        },
+        {
+          "text": "inspiring"
+        },
+        {
+          "text": "involving"
+        },
+        {
+          "text": "moving"
+        },
+        {
+          "text": "titillating"
+        },
+        {
+          "text": "tantalizing"
+        },
+        {
+          "text": "exciting"
+        },
+        {
+          "text": "entertaining"
+        },
+        {
+          "text": "piquant"
+        },
+        {
+          "text": "lively"
+        },
+        {
+          "text": "racy"
+        },
+        {
+          "text": "spicy"
+        },
+        {
+          "text": "engrossing"
+        },
+        {
+          "text": "absorbing"
+        },
+        {
+          "text": "consuming"
+        },
+        {
+          "text": "gripping"
+        },
+        {
+          "text": "arresting"
+        },
+        {
+          "text": "enthralling"
+        },
+        {
+          "text": "spellbinding"
+        },
+        {
+          "text": "curious"
+        },
+        {
+          "text": "captivating"
+        },
+        {
+          "text": "enchanting"
+        },
+        {
+          "text": "bewitching"
+        },
+        {
+          "text": "appealing"
+        }
+      ]
+    },
+    {
+      "id": "keep",
+      "title": "Keep",
+      "meaning": "保持；保留；保存",
+      "words": [
+        {
+          "text": "hold"
+        },
+        {
+          "text": "retain"
+        },
+        {
+          "text": "withhold"
+        },
+        {
+          "text": "preserve"
+        },
+        {
+          "text": "maintain"
+        },
+        {
+          "text": "sustain"
+        },
+        {
+          "text": "support"
+        }
+      ]
+    },
+    {
+      "id": "kill",
+      "title": "Kill",
+      "meaning": "杀死；终止；废除",
+      "words": [
+        {
+          "text": "slay"
+        },
+        {
+          "text": "execute"
+        },
+        {
+          "text": "assassinate"
+        },
+        {
+          "text": "murder"
+        },
+        {
+          "text": "destroy"
+        },
+        {
+          "text": "cancel"
+        },
+        {
+          "text": "abolish"
+        }
+      ]
+    },
+    {
+      "id": "lazy",
+      "title": "Lazy",
+      "meaning": "懒惰的；懒散的",
+      "words": [
+        {
+          "text": "indolent"
+        },
+        {
+          "text": "slothful"
+        },
+        {
+          "text": "idle"
+        },
+        {
+          "text": "inactive"
+        },
+        {
+          "text": "sluggish"
+        }
+      ]
+    },
+    {
+      "id": "little",
+      "title": "Little",
+      "meaning": "小的；少的；微小的",
+      "words": [
+        {
+          "text": "tiny"
+        },
+        {
+          "text": "small"
+        },
+        {
+          "text": "diminutive"
+        },
+        {
+          "text": "shrimp"
+        },
+        {
+          "text": "runt"
+        },
+        {
+          "text": "miniature"
+        },
+        {
+          "text": "puny"
+        },
+        {
+          "text": "exiguous"
+        },
+        {
+          "text": "dinky"
+        },
+        {
+          "text": "cramped"
+        },
+        {
+          "text": "limited"
+        },
+        {
+          "text": "itsy-bitsy"
+        },
+        {
+          "text": "microscopic"
+        },
+        {
+          "text": "slight"
+        },
+        {
+          "text": "petite"
+        },
+        {
+          "text": "minute"
+        }
+      ]
+    },
+    {
+      "id": "look",
+      "title": "Look",
+      "meaning": "看；注视；寻找",
+      "words": [
+        {
+          "text": "gaze"
+        },
+        {
+          "text": "see"
+        },
+        {
+          "text": "glance"
+        },
+        {
+          "text": "watch"
+        },
+        {
+          "text": "survey"
+        },
+        {
+          "text": "study"
+        },
+        {
+          "text": "seek"
+        },
+        {
+          "text": "search for"
+        },
+        {
+          "text": "peek"
+        },
+        {
+          "text": "peep"
+        },
+        {
+          "text": "glimpse"
+        },
+        {
+          "text": "stare"
+        },
+        {
+          "text": "contemplate"
+        },
+        {
+          "text": "examine"
+        },
+        {
+          "text": "gape"
+        },
+        {
+          "text": "ogle"
+        },
+        {
+          "text": "scrutinize"
+        },
+        {
+          "text": "inspect"
+        },
+        {
+          "text": "leer"
+        },
+        {
+          "text": "behold"
+        },
+        {
+          "text": "observe"
+        },
+        {
+          "text": "view"
+        },
+        {
+          "text": "witness"
+        },
+        {
+          "text": "perceive"
+        },
+        {
+          "text": "spy"
+        },
+        {
+          "text": "sight"
+        },
+        {
+          "text": "discover"
+        },
+        {
+          "text": "notice"
+        },
+        {
+          "text": "recognize"
+        },
+        {
+          "text": "peer"
+        },
+        {
+          "text": "eye"
+        },
+        {
+          "text": "gawk"
+        },
+        {
+          "text": "peruse"
+        },
+        {
+          "text": "explore"
+        }
+      ]
+    },
+    {
+      "id": "love",
+      "title": "Love",
+      "meaning": "爱；热爱；珍爱",
+      "words": [
+        {
+          "text": "like"
+        },
+        {
+          "text": "admire"
+        },
+        {
+          "text": "esteem"
+        },
+        {
+          "text": "fancy"
+        },
+        {
+          "text": "care for"
+        },
+        {
+          "text": "cherish"
+        },
+        {
+          "text": "adore"
+        },
+        {
+          "text": "treasure"
+        },
+        {
+          "text": "worship"
+        },
+        {
+          "text": "appreciate"
+        },
+        {
+          "text": "savor"
+        }
+      ]
+    },
+    {
+      "id": "make",
+      "title": "Make",
+      "meaning": "制作；创造；完成",
+      "words": [
+        {
+          "text": "create"
+        },
+        {
+          "text": "originate"
+        },
+        {
+          "text": "invent"
+        },
+        {
+          "text": "beget"
+        },
+        {
+          "text": "form"
+        },
+        {
+          "text": "construct"
+        },
+        {
+          "text": "design"
+        },
+        {
+          "text": "fabricate"
+        },
+        {
+          "text": "manufacture"
+        },
+        {
+          "text": "produce"
+        },
+        {
+          "text": "build"
+        },
+        {
+          "text": "develop"
+        },
+        {
+          "text": "do"
+        },
+        {
+          "text": "effect"
+        },
+        {
+          "text": "execute"
+        },
+        {
+          "text": "compose"
+        },
+        {
+          "text": "perform"
+        },
+        {
+          "text": "accomplish"
+        },
+        {
+          "text": "earn"
+        },
+        {
+          "text": "gain"
+        },
+        {
+          "text": "obtain"
+        },
+        {
+          "text": "acquire"
+        },
+        {
+          "text": "get"
+        }
+      ]
+    },
+    {
+      "id": "mark",
+      "title": "Mark",
+      "meaning": "标记；记号；注意",
+      "words": [
+        {
+          "text": "label"
+        },
+        {
+          "text": "tag"
+        },
+        {
+          "text": "price"
+        },
+        {
+          "text": "ticket"
+        },
+        {
+          "text": "impress"
+        },
+        {
+          "text": "effect"
+        },
+        {
+          "text": "trace"
+        },
+        {
+          "text": "imprint"
+        },
+        {
+          "text": "stamp"
+        },
+        {
+          "text": "brand"
+        },
+        {
+          "text": "sign"
+        },
+        {
+          "text": "note"
+        },
+        {
+          "text": "heed"
+        },
+        {
+          "text": "notice"
+        },
+        {
+          "text": "designate"
+        }
+      ]
+    },
+    {
+      "id": "mischievous",
+      "title": "Mischievous",
+      "meaning": "淘气的；爱恶作剧的",
+      "words": [
+        {
+          "text": "prankish"
+        },
+        {
+          "text": "playful"
+        },
+        {
+          "text": "naughty"
+        },
+        {
+          "text": "roguish"
+        },
+        {
+          "text": "waggish"
+        },
+        {
+          "text": "impish"
+        },
+        {
+          "text": "sportive"
+        }
+      ]
+    },
+    {
+      "id": "move",
+      "title": "Move",
+      "meaning": "移动；行进；迁移",
+      "words": [
+        {
+          "text": "plod"
+        },
+        {
+          "text": "go"
+        },
+        {
+          "text": "creep"
+        },
+        {
+          "text": "crawl"
+        },
+        {
+          "text": "inch"
+        },
+        {
+          "text": "poke"
+        },
+        {
+          "text": "drag"
+        },
+        {
+          "text": "toddle"
+        },
+        {
+          "text": "shuffle"
+        },
+        {
+          "text": "trot"
+        },
+        {
+          "text": "dawdle"
+        },
+        {
+          "text": "walk"
+        },
+        {
+          "text": "traipse"
+        },
+        {
+          "text": "mosey"
+        },
+        {
+          "text": "jog"
+        },
+        {
+          "text": "plug"
+        },
+        {
+          "text": "trudge"
+        },
+        {
+          "text": "slump"
+        },
+        {
+          "text": "lumber"
+        },
+        {
+          "text": "trail"
+        },
+        {
+          "text": "lag"
+        },
+        {
+          "text": "run"
+        },
+        {
+          "text": "sprint"
+        },
+        {
+          "text": "trip"
+        },
+        {
+          "text": "bound"
+        },
+        {
+          "text": "hotfoot"
+        },
+        {
+          "text": "high-tail"
+        },
+        {
+          "text": "streak"
+        },
+        {
+          "text": "stride"
+        },
+        {
+          "text": "tear"
+        },
+        {
+          "text": "breeze"
+        },
+        {
+          "text": "whisk"
+        },
+        {
+          "text": "rush"
+        },
+        {
+          "text": "dash"
+        },
+        {
+          "text": "dart"
+        },
+        {
+          "text": "bolt"
+        },
+        {
+          "text": "fling"
+        },
+        {
+          "text": "scamper"
+        },
+        {
+          "text": "scurry"
+        },
+        {
+          "text": "skedaddle"
+        },
+        {
+          "text": "scoot"
+        },
+        {
+          "text": "scuttle"
+        },
+        {
+          "text": "scramble"
+        },
+        {
+          "text": "race"
+        },
+        {
+          "text": "chase"
+        },
+        {
+          "text": "hasten"
+        },
+        {
+          "text": "hurry"
+        },
+        {
+          "text": "hump"
+        },
+        {
+          "text": "gallop"
+        },
+        {
+          "text": "lope"
+        },
+        {
+          "text": "accelerate"
+        },
+        {
+          "text": "stir"
+        },
+        {
+          "text": "budge"
+        },
+        {
+          "text": "travel"
+        },
+        {
+          "text": "wander"
+        },
+        {
+          "text": "roam"
+        },
+        {
+          "text": "journey"
+        },
+        {
+          "text": "trek"
+        },
+        {
+          "text": "ride"
+        },
+        {
+          "text": "spin"
+        },
+        {
+          "text": "slip"
+        },
+        {
+          "text": "glide"
+        },
+        {
+          "text": "slide"
+        },
+        {
+          "text": "slither"
+        },
+        {
+          "text": "coast"
+        },
+        {
+          "text": "flow"
+        },
+        {
+          "text": "sail"
+        },
+        {
+          "text": "saunter"
+        },
+        {
+          "text": "hobble"
+        },
+        {
+          "text": "amble"
+        },
+        {
+          "text": "stagger"
+        },
+        {
+          "text": "paddle"
+        },
+        {
+          "text": "slouch"
+        },
+        {
+          "text": "prance"
+        },
+        {
+          "text": "straggle"
+        },
+        {
+          "text": "meander"
+        },
+        {
+          "text": "perambulate"
+        },
+        {
+          "text": "waddle"
+        },
+        {
+          "text": "wobble"
+        },
+        {
+          "text": "pace"
+        },
+        {
+          "text": "swagger"
+        },
+        {
+          "text": "promenade"
+        },
+        {
+          "text": "lunge"
+        }
+      ]
+    },
+    {
+      "id": "moody",
+      "title": "Moody",
+      "meaning": "喜怒无常的；情绪化的",
+      "words": [
+        {
+          "text": "temperamental"
+        },
+        {
+          "text": "changeable"
+        },
+        {
+          "text": "short-tempered"
+        },
+        {
+          "text": "glum"
+        },
+        {
+          "text": "morose"
+        },
+        {
+          "text": "sullen"
+        },
+        {
+          "text": "mopish"
+        },
+        {
+          "text": "irritable"
+        },
+        {
+          "text": "testy"
+        },
+        {
+          "text": "peevish"
+        },
+        {
+          "text": "fretful"
+        },
+        {
+          "text": "spiteful"
+        },
+        {
+          "text": "sulky"
+        },
+        {
+          "text": "touchy"
+        }
+      ]
+    },
+    {
+      "id": "neat",
+      "title": "Neat",
+      "meaning": "整洁的；整齐的",
+      "words": [
+        {
+          "text": "clean"
+        },
+        {
+          "text": "orderly"
+        },
+        {
+          "text": "tidy"
+        },
+        {
+          "text": "trim"
+        },
+        {
+          "text": "dapper"
+        },
+        {
+          "text": "natty"
+        },
+        {
+          "text": "smart"
+        },
+        {
+          "text": "elegant"
+        },
+        {
+          "text": "well-organized"
+        },
+        {
+          "text": "super"
+        },
+        {
+          "text": "desirable"
+        },
+        {
+          "text": "spruce"
+        },
+        {
+          "text": "shipshape"
+        },
+        {
+          "text": "well-kept"
+        },
+        {
+          "text": "shapely"
+        }
+      ]
+    },
+    {
+      "id": "new",
+      "title": "New",
+      "meaning": "新的；新近的；新颖的",
+      "words": [
+        {
+          "text": "fresh"
+        },
+        {
+          "text": "unique"
+        },
+        {
+          "text": "original"
+        },
+        {
+          "text": "unusual"
+        },
+        {
+          "text": "novel"
+        },
+        {
+          "text": "modern"
+        },
+        {
+          "text": "current"
+        },
+        {
+          "text": "recent"
+        }
+      ]
+    },
+    {
+      "id": "old",
+      "title": "Old",
+      "meaning": "年老的；旧的；过时的",
+      "words": [
+        {
+          "text": "feeble"
+        },
+        {
+          "text": "frail"
+        },
+        {
+          "text": "ancient"
+        },
+        {
+          "text": "weak"
+        },
+        {
+          "text": "aged"
+        },
+        {
+          "text": "used"
+        },
+        {
+          "text": "worn"
+        },
+        {
+          "text": "dilapidated"
+        },
+        {
+          "text": "ragged"
+        },
+        {
+          "text": "faded"
+        },
+        {
+          "text": "broken-down"
+        },
+        {
+          "text": "former"
+        },
+        {
+          "text": "old-fashioned"
+        },
+        {
+          "text": "outmoded"
+        },
+        {
+          "text": "passe"
+        },
+        {
+          "text": "veteran"
+        },
+        {
+          "text": "mature"
+        },
+        {
+          "text": "venerable"
+        },
+        {
+          "text": "primitive"
+        },
+        {
+          "text": "traditional"
+        },
+        {
+          "text": "archaic"
+        },
+        {
+          "text": "conventional"
+        },
+        {
+          "text": "customary"
+        },
+        {
+          "text": "stale"
+        },
+        {
+          "text": "musty"
+        },
+        {
+          "text": "obsolete"
+        },
+        {
+          "text": "extinct"
+        }
+      ]
+    },
+    {
+      "id": "part",
+      "title": "Part",
+      "meaning": "部分；片段",
+      "words": [
+        {
+          "text": "portion"
+        },
+        {
+          "text": "share"
+        },
+        {
+          "text": "piece"
+        },
+        {
+          "text": "allotment"
+        },
+        {
+          "text": "section"
+        },
+        {
+          "text": "fraction"
+        },
+        {
+          "text": "fragment"
+        }
+      ]
+    },
+    {
+      "id": "place",
+      "title": "Place",
+      "meaning": "地方；位置；场所",
+      "words": [
+        {
+          "text": "space"
+        },
+        {
+          "text": "area"
+        },
+        {
+          "text": "spot"
+        },
+        {
+          "text": "plot"
+        },
+        {
+          "text": "region"
+        },
+        {
+          "text": "location"
+        },
+        {
+          "text": "situation"
+        },
+        {
+          "text": "position"
+        },
+        {
+          "text": "residence"
+        },
+        {
+          "text": "dwelling"
+        },
+        {
+          "text": "set"
+        },
+        {
+          "text": "site"
+        },
+        {
+          "text": "station"
+        },
+        {
+          "text": "status"
+        },
+        {
+          "text": "state"
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "title": "Plan",
+      "meaning": "计划；方案；设计",
+      "words": [
+        {
+          "text": "plot"
+        },
+        {
+          "text": "scheme"
+        },
+        {
+          "text": "design"
+        },
+        {
+          "text": "draw"
+        },
+        {
+          "text": "map"
+        },
+        {
+          "text": "diagram"
+        },
+        {
+          "text": "procedure"
+        },
+        {
+          "text": "arrangement"
+        },
+        {
+          "text": "intention"
+        },
+        {
+          "text": "device"
+        },
+        {
+          "text": "contrivance"
+        },
+        {
+          "text": "method"
+        },
+        {
+          "text": "way"
+        },
+        {
+          "text": "blueprint"
+        }
+      ]
+    },
+    {
+      "id": "popular",
+      "title": "Popular",
+      "meaning": "受欢迎的；流行的",
+      "words": [
+        {
+          "text": "well-liked"
+        },
+        {
+          "text": "approved"
+        },
+        {
+          "text": "accepted"
+        },
+        {
+          "text": "favorite"
+        },
+        {
+          "text": "celebrated"
+        },
+        {
+          "text": "common"
+        },
+        {
+          "text": "current"
+        }
+      ]
+    },
+    {
+      "id": "predicament",
+      "title": "Predicament",
+      "meaning": "困境；窘境",
+      "words": [
+        {
+          "text": "quandary"
+        },
+        {
+          "text": "dilemma"
+        },
+        {
+          "text": "pickle"
+        },
+        {
+          "text": "problem"
+        },
+        {
+          "text": "plight"
+        },
+        {
+          "text": "spot"
+        },
+        {
+          "text": "scrape"
+        },
+        {
+          "text": "jam"
+        }
+      ]
+    },
+    {
+      "id": "put",
+      "title": "Put",
+      "meaning": "放；安置；建立",
+      "words": [
+        {
+          "text": "place"
+        },
+        {
+          "text": "set"
+        },
+        {
+          "text": "attach"
+        },
+        {
+          "text": "establish"
+        },
+        {
+          "text": "assign"
+        },
+        {
+          "text": "keep"
+        },
+        {
+          "text": "save"
+        },
+        {
+          "text": "set aside"
+        },
+        {
+          "text": "effect"
+        },
+        {
+          "text": "achieve"
+        },
+        {
+          "text": "do"
+        },
+        {
+          "text": "build"
+        }
+      ]
+    },
+    {
+      "id": "quiet",
+      "title": "Quiet",
+      "meaning": "安静的；宁静的",
+      "words": [
+        {
+          "text": "silent"
+        },
+        {
+          "text": "still"
+        },
+        {
+          "text": "soundless"
+        },
+        {
+          "text": "mute"
+        },
+        {
+          "text": "tranquil"
+        },
+        {
+          "text": "peaceful"
+        },
+        {
+          "text": "calm"
+        },
+        {
+          "text": "restful"
+        }
+      ]
+    },
+    {
+      "id": "right",
+      "title": "Right",
+      "meaning": "正确的；正当的；合适的",
+      "words": [
+        {
+          "text": "correct"
+        },
+        {
+          "text": "accurate"
+        },
+        {
+          "text": "factual"
+        },
+        {
+          "text": "true"
+        },
+        {
+          "text": "good"
+        },
+        {
+          "text": "just"
+        },
+        {
+          "text": "honest"
+        },
+        {
+          "text": "upright"
+        },
+        {
+          "text": "lawful"
+        },
+        {
+          "text": "moral"
+        },
+        {
+          "text": "proper"
+        },
+        {
+          "text": "suitable"
+        },
+        {
+          "text": "apt"
+        },
+        {
+          "text": "legal"
+        },
+        {
+          "text": "fair"
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "title": "Run",
+      "meaning": "跑；奔跑；逃跑",
+      "words": [
+        {
+          "text": "race"
+        },
+        {
+          "text": "speed"
+        },
+        {
+          "text": "hurry"
+        },
+        {
+          "text": "hasten"
+        },
+        {
+          "text": "sprint"
+        },
+        {
+          "text": "dash"
+        },
+        {
+          "text": "rush"
+        },
+        {
+          "text": "escape"
+        },
+        {
+          "text": "elope"
+        },
+        {
+          "text": "flee"
+        }
+      ]
+    },
+    {
+      "id": "say-tell",
+      "title": "Say/Tell",
+      "meaning": "说；讲述；表达",
+      "words": [
+        {
+          "text": "inform"
+        },
+        {
+          "text": "notify"
+        },
+        {
+          "text": "advise"
+        },
+        {
+          "text": "relate"
+        },
+        {
+          "text": "recount"
+        },
+        {
+          "text": "narrate"
+        },
+        {
+          "text": "explain"
+        },
+        {
+          "text": "reveal"
+        },
+        {
+          "text": "disclose"
+        },
+        {
+          "text": "divulge"
+        },
+        {
+          "text": "declare"
+        },
+        {
+          "text": "command"
+        },
+        {
+          "text": "order"
+        },
+        {
+          "text": "bid"
+        },
+        {
+          "text": "enlighten"
+        },
+        {
+          "text": "instruct"
+        },
+        {
+          "text": "insist"
+        },
+        {
+          "text": "teach"
+        },
+        {
+          "text": "train"
+        },
+        {
+          "text": "direct"
+        },
+        {
+          "text": "issue"
+        },
+        {
+          "text": "remark"
+        },
+        {
+          "text": "converse"
+        },
+        {
+          "text": "speak"
+        },
+        {
+          "text": "affirm"
+        },
+        {
+          "text": "suppose"
+        },
+        {
+          "text": "utter"
+        },
+        {
+          "text": "negate"
+        },
+        {
+          "text": "express"
+        },
+        {
+          "text": "verbalize"
+        },
+        {
+          "text": "voice"
+        },
+        {
+          "text": "articulate"
+        },
+        {
+          "text": "pronounce"
+        },
+        {
+          "text": "deliver"
+        },
+        {
+          "text": "convey"
+        },
+        {
+          "text": "impart"
+        },
+        {
+          "text": "assert"
+        },
+        {
+          "text": "state"
+        },
+        {
+          "text": "allege"
+        },
+        {
+          "text": "mutter"
+        },
+        {
+          "text": "mumble"
+        },
+        {
+          "text": "whisper"
+        },
+        {
+          "text": "sigh"
+        },
+        {
+          "text": "exclaim"
+        },
+        {
+          "text": "yell"
+        },
+        {
+          "text": "sing"
+        },
+        {
+          "text": "yelp"
+        },
+        {
+          "text": "snarl"
+        },
+        {
+          "text": "hiss"
+        },
+        {
+          "text": "grunt"
+        },
+        {
+          "text": "snort"
+        },
+        {
+          "text": "roar"
+        },
+        {
+          "text": "bellow"
+        },
+        {
+          "text": "thunder"
+        },
+        {
+          "text": "boom"
+        },
+        {
+          "text": "scream"
+        },
+        {
+          "text": "shriek"
+        },
+        {
+          "text": "screech"
+        },
+        {
+          "text": "squawk"
+        },
+        {
+          "text": "whine"
+        },
+        {
+          "text": "philosophize"
+        },
+        {
+          "text": "stammer"
+        },
+        {
+          "text": "stutter"
+        },
+        {
+          "text": "lisp"
+        },
+        {
+          "text": "drawl"
+        },
+        {
+          "text": "jabber"
+        },
+        {
+          "text": "protest"
+        },
+        {
+          "text": "announce"
+        },
+        {
+          "text": "swear"
+        },
+        {
+          "text": "vow"
+        },
+        {
+          "text": "content"
+        },
+        {
+          "text": "assure"
+        },
+        {
+          "text": "deny"
+        },
+        {
+          "text": "dispute"
+        }
+      ]
+    },
+    {
+      "id": "scared",
+      "title": "Scared",
+      "meaning": "害怕的；受惊的",
+      "words": [
+        {
+          "text": "afraid"
+        },
+        {
+          "text": "frightened"
+        },
+        {
+          "text": "alarmed"
+        },
+        {
+          "text": "terrified"
+        },
+        {
+          "text": "panicked"
+        },
+        {
+          "text": "fearful"
+        },
+        {
+          "text": "unnerved"
+        },
+        {
+          "text": "insecure"
+        },
+        {
+          "text": "timid"
+        },
+        {
+          "text": "shy"
+        },
+        {
+          "text": "skittish"
+        },
+        {
+          "text": "jumpy"
+        },
+        {
+          "text": "disquieted"
+        },
+        {
+          "text": "worried"
+        },
+        {
+          "text": "vexed"
+        },
+        {
+          "text": "troubled"
+        },
+        {
+          "text": "disturbed"
+        },
+        {
+          "text": "horrified"
+        },
+        {
+          "text": "terrorized"
+        },
+        {
+          "text": "shocked"
+        },
+        {
+          "text": "petrified"
+        },
+        {
+          "text": "haunted"
+        },
+        {
+          "text": "timorous"
+        },
+        {
+          "text": "shrinking"
+        },
+        {
+          "text": "tremulous"
+        },
+        {
+          "text": "stupefied"
+        },
+        {
+          "text": "paralyzed"
+        },
+        {
+          "text": "stunned"
+        },
+        {
+          "text": "apprehensive"
+        }
+      ]
+    },
+    {
+      "id": "show",
+      "title": "Show",
+      "meaning": "展示；显示；表明",
+      "words": [
+        {
+          "text": "display"
+        },
+        {
+          "text": "exhibit"
+        },
+        {
+          "text": "present"
+        },
+        {
+          "text": "note"
+        },
+        {
+          "text": "point to"
+        },
+        {
+          "text": "indicate"
+        },
+        {
+          "text": "explain"
+        },
+        {
+          "text": "reveal"
+        },
+        {
+          "text": "prove"
+        },
+        {
+          "text": "demonstrate"
+        },
+        {
+          "text": "expose"
+        }
+      ]
+    },
+    {
+      "id": "slow",
+      "title": "Slow",
+      "meaning": "慢的；缓慢的；迟缓的",
+      "words": [
+        {
+          "text": "unhurried"
+        },
+        {
+          "text": "gradual"
+        },
+        {
+          "text": "leisurely"
+        },
+        {
+          "text": "late"
+        },
+        {
+          "text": "behind"
+        },
+        {
+          "text": "tedious"
+        },
+        {
+          "text": "slack"
+        }
+      ]
+    },
+    {
+      "id": "stop",
+      "title": "Stop",
+      "meaning": "停止；结束",
+      "words": [
+        {
+          "text": "cease"
+        },
+        {
+          "text": "halt"
+        },
+        {
+          "text": "stay"
+        },
+        {
+          "text": "pause"
+        },
+        {
+          "text": "discontinue"
+        },
+        {
+          "text": "conclude"
+        },
+        {
+          "text": "end"
+        },
+        {
+          "text": "finish"
+        },
+        {
+          "text": "quit"
+        }
+      ]
+    },
+    {
+      "id": "story",
+      "title": "Story",
+      "meaning": "故事；叙述；记载",
+      "words": [
+        {
+          "text": "tale"
+        },
+        {
+          "text": "myth"
+        },
+        {
+          "text": "legend"
+        },
+        {
+          "text": "fable"
+        },
+        {
+          "text": "yarn"
+        },
+        {
+          "text": "account"
+        },
+        {
+          "text": "narrative"
+        },
+        {
+          "text": "chronicle"
+        },
+        {
+          "text": "epic"
+        },
+        {
+          "text": "sage"
+        },
+        {
+          "text": "anecdote"
+        },
+        {
+          "text": "record"
+        },
+        {
+          "text": "memoir"
+        }
+      ]
+    },
+    {
+      "id": "strange",
+      "title": "Strange",
+      "meaning": "奇怪的；陌生的；异常的",
+      "words": [
+        {
+          "text": "odd"
+        },
+        {
+          "text": "peculiar"
+        },
+        {
+          "text": "unusual"
+        },
+        {
+          "text": "unfamiliar"
+        },
+        {
+          "text": "uncommon"
+        },
+        {
+          "text": "queer"
+        },
+        {
+          "text": "weird"
+        },
+        {
+          "text": "outlandish"
+        },
+        {
+          "text": "curious"
+        },
+        {
+          "text": "unique"
+        },
+        {
+          "text": "exclusive"
+        },
+        {
+          "text": "irregular"
+        }
+      ]
+    },
+    {
+      "id": "take",
+      "title": "Take",
+      "meaning": "拿；取；获得；带走",
+      "words": [
+        {
+          "text": "hold"
+        },
+        {
+          "text": "catch"
+        },
+        {
+          "text": "seize"
+        },
+        {
+          "text": "grasp"
+        },
+        {
+          "text": "win"
+        },
+        {
+          "text": "capture"
+        },
+        {
+          "text": "acquire"
+        },
+        {
+          "text": "pick"
+        },
+        {
+          "text": "choose"
+        },
+        {
+          "text": "select"
+        },
+        {
+          "text": "prefer"
+        },
+        {
+          "text": "remove"
+        },
+        {
+          "text": "steal"
+        },
+        {
+          "text": "lift"
+        },
+        {
+          "text": "rob"
+        },
+        {
+          "text": "engage"
+        },
+        {
+          "text": "bewitch"
+        },
+        {
+          "text": "purchase"
+        },
+        {
+          "text": "buy"
+        },
+        {
+          "text": "retract"
+        },
+        {
+          "text": "recall"
+        },
+        {
+          "text": "assume"
+        },
+        {
+          "text": "occupy"
+        },
+        {
+          "text": "consume"
+        }
+      ]
+    },
+    {
+      "id": "tell",
+      "title": "Tell",
+      "meaning": "告诉；讲述；透露",
+      "words": [
+        {
+          "text": "disclose"
+        },
+        {
+          "text": "reveal"
+        },
+        {
+          "text": "show"
+        },
+        {
+          "text": "expose"
+        },
+        {
+          "text": "uncover"
+        },
+        {
+          "text": "relate"
+        },
+        {
+          "text": "narrate"
+        },
+        {
+          "text": "inform"
+        },
+        {
+          "text": "advise"
+        },
+        {
+          "text": "explain"
+        },
+        {
+          "text": "divulge"
+        },
+        {
+          "text": "declare"
+        },
+        {
+          "text": "command"
+        },
+        {
+          "text": "order"
+        },
+        {
+          "text": "bid"
+        },
+        {
+          "text": "recount"
+        },
+        {
+          "text": "repeat"
+        }
+      ]
+    },
+    {
+      "id": "think",
+      "title": "Think",
+      "meaning": "思考；认为；考虑",
+      "words": [
+        {
+          "text": "judge"
+        },
+        {
+          "text": "deem"
+        },
+        {
+          "text": "assume"
+        },
+        {
+          "text": "believe"
+        },
+        {
+          "text": "consider"
+        },
+        {
+          "text": "contemplate"
+        },
+        {
+          "text": "reflect"
+        },
+        {
+          "text": "mediate"
+        }
+      ]
+    },
+    {
+      "id": "trouble",
+      "title": "Trouble",
+      "meaning": "麻烦；困扰；痛苦",
+      "words": [
+        {
+          "text": "distress"
+        },
+        {
+          "text": "anguish"
+        },
+        {
+          "text": "anxiety"
+        },
+        {
+          "text": "worry"
+        },
+        {
+          "text": "wretchedness"
+        },
+        {
+          "text": "pain"
+        },
+        {
+          "text": "danger"
+        },
+        {
+          "text": "peril"
+        },
+        {
+          "text": "disaster"
+        },
+        {
+          "text": "grief"
+        },
+        {
+          "text": "misfortune"
+        },
+        {
+          "text": "difficulty"
+        },
+        {
+          "text": "concern"
+        },
+        {
+          "text": "pains"
+        },
+        {
+          "text": "inconvenience"
+        },
+        {
+          "text": "exertion"
+        },
+        {
+          "text": "effort"
+        }
+      ]
+    },
+    {
+      "id": "true",
+      "title": "True",
+      "meaning": "真实的；正确的；忠诚的",
+      "words": [
+        {
+          "text": "accurate"
+        },
+        {
+          "text": "right"
+        },
+        {
+          "text": "proper"
+        },
+        {
+          "text": "precise"
+        },
+        {
+          "text": "exact"
+        },
+        {
+          "text": "valid"
+        },
+        {
+          "text": "genuine"
+        },
+        {
+          "text": "real"
+        },
+        {
+          "text": "actual"
+        },
+        {
+          "text": "trusty"
+        },
+        {
+          "text": "steady"
+        },
+        {
+          "text": "loyal"
+        },
+        {
+          "text": "dependable"
+        },
+        {
+          "text": "sincere"
+        },
+        {
+          "text": "staunch"
+        }
+      ]
+    },
+    {
+      "id": "ugly",
+      "title": "Ugly",
+      "meaning": "丑陋的；令人不快的",
+      "words": [
+        {
+          "text": "hideous"
+        },
+        {
+          "text": "frightful"
+        },
+        {
+          "text": "frightening"
+        },
+        {
+          "text": "shocking"
+        },
+        {
+          "text": "horrible"
+        },
+        {
+          "text": "unpleasant"
+        },
+        {
+          "text": "monstrous"
+        },
+        {
+          "text": "terrifying"
+        },
+        {
+          "text": "gross"
+        },
+        {
+          "text": "grisly"
+        },
+        {
+          "text": "ghastly"
+        },
+        {
+          "text": "horrid"
+        },
+        {
+          "text": "unsightly"
+        },
+        {
+          "text": "plain"
+        },
+        {
+          "text": "homely"
+        },
+        {
+          "text": "evil"
+        },
+        {
+          "text": "repulsive"
+        },
+        {
+          "text": "repugnant"
+        },
+        {
+          "text": "gruesome"
+        }
+      ]
+    },
+    {
+      "id": "unhappy",
+      "title": "Unhappy",
+      "meaning": "不快乐的；不幸的；悲伤的",
+      "words": [
+        {
+          "text": "miserable"
+        },
+        {
+          "text": "uncomfortable"
+        },
+        {
+          "text": "wretched"
+        },
+        {
+          "text": "heart-broken"
+        },
+        {
+          "text": "unfortunate"
+        },
+        {
+          "text": "poor"
+        },
+        {
+          "text": "downhearted"
+        },
+        {
+          "text": "sorrowful"
+        },
+        {
+          "text": "depressed"
+        },
+        {
+          "text": "dejected"
+        },
+        {
+          "text": "melancholy"
+        },
+        {
+          "text": "glum"
+        },
+        {
+          "text": "gloomy"
+        },
+        {
+          "text": "dismal"
+        },
+        {
+          "text": "discouraged"
+        },
+        {
+          "text": "sad"
+        }
+      ]
+    },
+    {
+      "id": "use",
+      "title": "Use",
+      "meaning": "使用；利用；消耗",
+      "words": [
+        {
+          "text": "employ"
+        },
+        {
+          "text": "utilize"
+        },
+        {
+          "text": "exhaust"
+        },
+        {
+          "text": "spend"
+        },
+        {
+          "text": "expend"
+        },
+        {
+          "text": "consume"
+        },
+        {
+          "text": "exercise"
+        }
+      ]
+    },
+    {
+      "id": "wrong",
+      "title": "Wrong",
+      "meaning": "错误的；不适当的",
+      "words": [
+        {
+          "text": "incorrect"
+        },
+        {
+          "text": "inaccurate"
+        },
+        {
+          "text": "mistaken"
+        },
+        {
+          "text": "erroneous"
+        },
+        {
+          "text": "improper"
+        },
+        {
+          "text": "unsuitable"
+        }
+      ]
+    }
+  ]
+};
+
+function searchGroups(groups, query) {
+  const needle = query.trim().toLocaleLowerCase();
+  if (!needle) return groups;
+  return groups.flatMap(group => {
+    const groupText = `${group.title} ${group.meaning}`.toLocaleLowerCase();
+    if (groupText.includes(needle)) return [{ ...group, words: [...group.words] }];
+    const words = group.words.filter(word =>
+      `${word.text} ${word.meaning || ''} ${word.pos || ''}`
+        .toLocaleLowerCase()
+        .includes(needle)
+    );
+    return words.length ? [{ ...group, words }] : [];
+  });
+}
+
+function getYoudaoUrl(text) {
+  return `https://www.youdao.com/result?word=${encodeURIComponent(text)}&lang=en`;
+}
+
+function getWordDetails(group, word) {
+  return word.meaning
+    ? { meaning: word.meaning, isFallback: false }
+    : { meaning: group.meaning, isFallback: true };
+}
+  </script>
+  <script id="app-script">
+    const state = { library: 'highFrequency', query: '', lastTrigger: null };
+    const groupsElement = document.querySelector('#groups');
+    const searchInput = document.querySelector('#search-input');
+    const dialog = document.querySelector('#word-dialog');
+
+    function renderGroups() {
+      const result = searchGroups(LIBRARIES[state.library], state.query);
+      const fragment = document.createDocumentFragment();
+      for (const [index, group] of result.entries()) {
+        const section = document.createElement('section');
+        section.className = `word-poster tone-${index % 4}`;
+
+        const header = document.createElement('header');
+        header.className = 'poster-header';
+        const number = document.createElement('span');
+        number.className = 'poster-index';
+        number.textContent = String(index + 1).padStart(2, '0');
+
+        const titleBlock = document.createElement('div');
+        const heading = document.createElement('h2');
+        heading.textContent = group.title;
+        const meaning = document.createElement('span');
+        meaning.className = 'poster-meaning';
+        meaning.textContent = state.library === 'extended' ? group.meaning : '核心同义表达 · 点击查看中文';
+        titleBlock.append(heading, meaning);
+
+        const total = document.createElement('span');
+        total.className = 'word-total';
+        total.textContent = `${group.words.length} 词`;
+        header.append(number, titleBlock, total);
+
+        const cloud = document.createElement('div');
+        cloud.className = 'word-cloud';
+        for (const word of group.words) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.dataset.groupId = group.id;
+          button.dataset.word = word.text;
+          button.textContent = word.text;
+          button.setAttribute('aria-label', `${word.text}，查看中文释义`);
+          cloud.append(button);
+        }
+        section.append(header, cloud);
+        fragment.append(section);
+      }
+      groupsElement.replaceChildren(fragment);
+      document.querySelector('#empty-state').hidden = result.length !== 0;
+      document.querySelector('#result-count').textContent = `${result.reduce((sum, group) => sum + group.words.length, 0)} 个词条`;
+    }
+
+    function openWord(groupId, wordText, trigger) {
+      const group = LIBRARIES[state.library].find(item => item.id === groupId);
+      const word = group.words.find(item => item.text === wordText);
+      const details = getWordDetails(group, word);
+      state.lastTrigger = trigger;
+      document.querySelector('#dialog-word').textContent = word.text;
+      document.querySelector('#dialog-meaning').textContent = details.meaning;
+      document.querySelector('#dialog-meta').textContent = [word.pos, group.title].filter(Boolean).join(' · ');
+      document.querySelector('#fallback-note').hidden = !details.isFallback;
+      const link = document.querySelector('#youdao-link');
+      link.href = getYoudaoUrl(word.text);
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      dialog.showModal();
+    }
+
+    groupsElement.addEventListener('click', event => {
+      const trigger = event.target.closest('button[data-word]');
+      if (trigger) openWord(trigger.dataset.groupId, trigger.dataset.word, trigger);
+    });
+
+    searchInput.addEventListener('input', () => {
+      state.query = searchInput.value;
+      renderGroups();
+    });
+
+    for (const tab of document.querySelectorAll('[data-library]')) {
+      tab.addEventListener('click', () => {
+        state.library = tab.dataset.library;
+        state.query = '';
+        searchInput.value = '';
+        for (const item of document.querySelectorAll('[data-library]')) {
+          item.setAttribute('aria-pressed', String(item === tab));
+        }
+        document.querySelector('#library-note').textContent = state.library === 'extended'
+          ? '扩展词显示基础词组义，完整释义请用有道查词'
+          : '点击任意词条，查看中文与有道详解';
+        renderGroups();
+      });
+    }
+
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.querySelector('[data-close-dialog]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => state.lastTrigger?.focus());
+    document.querySelector('[data-clear-search]').addEventListener('click', () => {
+      state.query = '';
+      searchInput.value = '';
+      renderGroups();
+      searchInput.focus();
+    });
+    renderGroups();
+  </script>
+</body>
+</html>
