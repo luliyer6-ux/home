@@ -21056,8 +21056,16 @@ function getWordDetails(group, word) {
     function effectiveLibrary() { return state.library === 'personVerbs' && state.personView === 'verb' ? 'verbGroups' : state.library; }
     function currentGroups() {
       const lib = effectiveLibrary();
-      const groups = lib === 'vocab' ? vocabGroups() : LIBRARIES[lib];
-      return searchGroups(groups, state.query);
+      if (lib === 'vocab') return searchGroups(vocabGroups(), state.query);
+      if (!state.query.trim()) return LIBRARIES[lib];
+      const all = ['highFrequency','extended','core1000','personVerbs','verbGroups','psychStates'];
+      return all.flatMap(name => searchGroups(LIBRARIES[name] || [], state.query).map(g => ({
+        ...g,
+        id: name + '-' + g.id,
+        _library: name,
+        title: LIBRARY_NAMES[name] + ' · ' + g.title,
+        words: g.words.map(w => ({ ...w, _library: name, _groupId: g.id }))
+      })));
     }
     function passInfo(library, group) {
       const key = groupKey(library, group.id);
@@ -21092,7 +21100,7 @@ function getWordDetails(group, word) {
         const total = document.createElement('span');
         total.className = 'word-total';
         total.textContent = `${group.words.length} 词`;
-        const info = passInfo(effectiveLibrary(), group);
+        const info = passInfo(group._library || effectiveLibrary(), group);
         const passButton = document.createElement('button');
         passButton.type = 'button';
         passButton.className = `pass-button${info.done ? ' done' : ''}`;
@@ -21144,9 +21152,12 @@ function getWordDetails(group, word) {
     }
     function savePass() { writeJson(PASS_KEY, passState); }
     function startReview(groupId) {
-      const lib = effectiveLibrary();
+      let lib = effectiveLibrary();
+      let gid = groupId;
+      const gm = groupId.match(/^(highFrequency|extended|core1000|personVerbs|verbGroups|psychStates)-(.+)$/);
+      if (gm && LIBRARIES[gm[1]] && LIBRARIES[gm[1]].some(item => item.id === gm[2])) { lib = gm[1]; gid = gm[2]; }
       const groups = lib === 'vocab' ? vocabGroups() : LIBRARIES[lib];
-      const group = groups.find(item => item.id === groupId);
+      const group = groups.find(item => item.id === gid);
       if (!group || !group.words.length) return;
       const key = groupKey(lib, group.id);
       let passed = new Set(passState[key]?.passed || []);
