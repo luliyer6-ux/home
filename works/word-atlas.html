@@ -327,6 +327,7 @@
           <button type="button" data-library="highFrequency" aria-pressed="true">同义词高频</button>
           <button type="button" data-library="extended" aria-pressed="false">同义词扩展</button>
           <button type="button" data-library="core1000" aria-pressed="false">核心1000</button>
+          <button type="button" data-library="personVerbs" aria-pressed="false">人物动词</button>
           <button type="button" data-library="vocab" aria-pressed="false">生词本</button>
         </div>
         <div class="search-box">
@@ -13775,6 +13776,953 @@ const LIBRARIES = {
         }
       ]
     }
+  ],
+  "personVerbs": [
+    {
+      "id": "education",
+      "title": "教学科研",
+      "meaning": "",
+      "words": [
+        {
+          "text": "teacher",
+          "meaning": "教师 · teach 教；授课",
+          "pos": "异形派生",
+          "example": "She teaches math at a high school."
+        },
+        {
+          "text": "professor",
+          "meaning": "教授 · give lectures 讲课；profess 讲授",
+          "pos": "搭配型",
+          "example": "The professor lectures on American history."
+        },
+        {
+          "text": "lecturer",
+          "meaning": "讲师 · lecture 讲授",
+          "pos": "零派生（同形）",
+          "example": "He lectures twice a week."
+        },
+        {
+          "text": "tutor",
+          "meaning": "家教；导师 · tutor 单独辅导",
+          "pos": "零派生（同形）",
+          "example": "She tutors me in English after class."
+        },
+        {
+          "text": "coach",
+          "meaning": "教练 · coach 训练；指导",
+          "pos": "零派生（同形）",
+          "example": "He coaches the school basketball team."
+        },
+        {
+          "text": "trainer",
+          "meaning": "训练员；健身教练 · train 训练",
+          "pos": "异形派生",
+          "example": "The trainer trains the athletes in the gym."
+        },
+        {
+          "text": "mentor",
+          "meaning": "导师；顾问 · mentor 指导；带教",
+          "pos": "零派生（同形）",
+          "example": "She mentors new graduates every year."
+        },
+        {
+          "text": "student",
+          "meaning": "学生 · study 学习；研读",
+          "pos": "异形派生",
+          "example": "The students study hard for the exam."
+        },
+        {
+          "text": "pupil",
+          "meaning": "小学生 · study 学习",
+          "pos": "异形派生",
+          "example": "The pupils read aloud in class."
+        },
+        {
+          "text": "scholar",
+          "meaning": "学者 · study；research 研究",
+          "pos": "搭配型",
+          "example": "The scholar researches ancient Chinese poetry."
+        },
+        {
+          "text": "researcher",
+          "meaning": "研究员 · research 研究",
+          "pos": "零派生（同形）",
+          "example": "The researcher researches bird migration."
+        },
+        {
+          "text": "scientist",
+          "meaning": "科学家 · do research；run experiments 做研究/实验",
+          "pos": "搭配型",
+          "example": "Scientists test the new drug in a lab."
+        },
+        {
+          "text": "analyst",
+          "meaning": "分析师 · analyze 分析",
+          "pos": "异形派生",
+          "example": "The analyst analyzes sales data."
+        },
+        {
+          "text": "expert",
+          "meaning": "专家 · specialize 专攻；expert at 擅长",
+          "pos": "搭配型",
+          "example": "She specializes in child psychology."
+        },
+        {
+          "text": "novice",
+          "meaning": "新手 · learn 学习",
+          "pos": "搭配型",
+          "example": "The novice learns the trade step by step."
+        },
+        {
+          "text": "beginner",
+          "meaning": "初学者 · begin；learn 入门；学习",
+          "pos": "搭配型",
+          "example": "Beginners start with simple words."
+        }
+      ]
+    },
+    {
+      "id": "medical",
+      "title": "医护健康",
+      "meaning": "",
+      "words": [
+        {
+          "text": "doctor",
+          "meaning": "医生 · practice medicine 行医；doctor 医治",
+          "pos": "搭配型+零派生",
+          "example": "The doctor practices medicine in town."
+        },
+        {
+          "text": "nurse",
+          "meaning": "护士 · nurse 护理；照料",
+          "pos": "零派生（同形）",
+          "example": "The nurse nurses the patients at night."
+        },
+        {
+          "text": "surgeon",
+          "meaning": "外科医生 · operate (on) 做手术",
+          "pos": "搭配型",
+          "example": "The surgeon operates on the patient."
+        },
+        {
+          "text": "dentist",
+          "meaning": "牙医 · drill；fill teeth 钻牙；补牙",
+          "pos": "搭配型",
+          "example": "The dentist fills the cavity."
+        },
+        {
+          "text": "vet",
+          "meaning": "兽医 · treat animals 治疗动物",
+          "pos": "搭配型",
+          "example": "The vet treats the sick dog."
+        },
+        {
+          "text": "therapist",
+          "meaning": "治疗师 · treat；counsel 治疗；咨询",
+          "pos": "搭配型",
+          "example": "The therapist counsels the client weekly."
+        },
+        {
+          "text": "pharmacist",
+          "meaning": "药剂师 · dispense medicine 配药",
+          "pos": "搭配型",
+          "example": "The pharmacist dispenses the prescription."
+        },
+        {
+          "text": "patient",
+          "meaning": "病人 · receive treatment 接受治疗",
+          "pos": "搭配型",
+          "example": "The patient receives treatment at home."
+        }
+      ]
+    },
+    {
+      "id": "law-military",
+      "title": "法律军事",
+      "meaning": "",
+      "words": [
+        {
+          "text": "lawyer",
+          "meaning": "律师 · practice law 执业当律师",
+          "pos": "搭配型",
+          "example": "The lawyer practices law in New York."
+        },
+        {
+          "text": "attorney",
+          "meaning": "律师；代理人 · practice law；represent 代理",
+          "pos": "搭配型",
+          "example": "The attorney represents the defendant."
+        },
+        {
+          "text": "judge",
+          "meaning": "法官；裁判 · judge 审判；判断",
+          "pos": "零派生（同形）",
+          "example": "The judge judges the case fairly."
+        },
+        {
+          "text": "juror",
+          "meaning": "陪审员 · serve on a jury 担任陪审",
+          "pos": "搭配型",
+          "example": "The juror serves on a murder trial."
+        },
+        {
+          "text": "witness",
+          "meaning": "证人；目击者 · witness 目击；作证",
+          "pos": "零派生（同形）",
+          "example": "She witnessed the accident and testified."
+        },
+        {
+          "text": "suspect",
+          "meaning": "嫌疑人 · suspect 怀疑",
+          "pos": "零派生（同形）",
+          "example": "Police suspect him of the theft."
+        },
+        {
+          "text": "detective",
+          "meaning": "侦探 · investigate 侦查",
+          "pos": "异形派生",
+          "example": "The detective investigates the crime."
+        },
+        {
+          "text": "police officer",
+          "meaning": "警察 · police 维持治安；arrest 逮捕",
+          "pos": "搭配型",
+          "example": "The officer arrested the suspect."
+        },
+        {
+          "text": "guard",
+          "meaning": "警卫；保安 · guard 守卫；看守",
+          "pos": "零派生（同形）",
+          "example": "Guards guard the gate at night."
+        },
+        {
+          "text": "soldier",
+          "meaning": "士兵 · serve；fight 服役；作战",
+          "pos": "搭配型",
+          "example": "The soldier served abroad for two years."
+        },
+        {
+          "text": "warrior",
+          "meaning": "战士；勇士 · fight 战斗",
+          "pos": "异形派生",
+          "example": "The warrior fought bravely."
+        },
+        {
+          "text": "spy",
+          "meaning": "间谍 · spy 刺探；暗中监视",
+          "pos": "零派生（同形）",
+          "example": "He spied on the enemy camp."
+        },
+        {
+          "text": "rebel",
+          "meaning": "反叛者 · rebel 反叛；起义",
+          "pos": "零派生（同形）",
+          "example": "The rebels rebelled against the king."
+        },
+        {
+          "text": "traitor",
+          "meaning": "叛徒 · betray 背叛",
+          "pos": "异形派生",
+          "example": "The traitor betrayed his country."
+        },
+        {
+          "text": "informer",
+          "meaning": "告密者 · inform 告发；举报",
+          "pos": "异形派生",
+          "example": "The informer informed the police."
+        },
+        {
+          "text": "prisoner",
+          "meaning": "囚犯 · be imprisoned 被监禁",
+          "pos": "使役派生",
+          "example": "The prisoner was imprisoned for theft."
+        },
+        {
+          "text": "slave",
+          "meaning": "奴隶 · be enslaved 被奴役",
+          "pos": "使役派生",
+          "example": "Many people were enslaved in history."
+        },
+        {
+          "text": "victim",
+          "meaning": "受害者 · suffer 受害；受苦",
+          "pos": "异形派生",
+          "example": "The victim suffered heavy losses."
+        },
+        {
+          "text": "enemy",
+          "meaning": "敌人 · oppose；fight 对抗；作战",
+          "pos": "搭配型",
+          "example": "The two enemies fought for years."
+        },
+        {
+          "text": "ally",
+          "meaning": "盟友 · ally 结盟",
+          "pos": "零派生（同形）",
+          "example": "The two nations allied against the threat."
+        },
+        {
+          "text": "rival",
+          "meaning": "竞争对手 · compete 竞争",
+          "pos": "异形派生",
+          "example": "The two rivals compete for the title."
+        },
+        {
+          "text": "opponent",
+          "meaning": "对手；反对者 · oppose 反对",
+          "pos": "异形派生",
+          "example": "His opponent opposed the new plan."
+        }
+      ]
+    },
+    {
+      "id": "engineering",
+      "title": "工程生产",
+      "meaning": "",
+      "words": [
+        {
+          "text": "engineer",
+          "meaning": "工程师 · engineer 设计；策划",
+          "pos": "零派生（同形）",
+          "example": "The engineer engineered the new bridge."
+        },
+        {
+          "text": "mechanic",
+          "meaning": "机修工 · repair；fix 修理",
+          "pos": "搭配型",
+          "example": "The mechanic fixes the broken engine."
+        },
+        {
+          "text": "builder",
+          "meaning": "建筑工；建造者 · build 建造",
+          "pos": "异形派生",
+          "example": "The builders build houses in the town."
+        },
+        {
+          "text": "carpenter",
+          "meaning": "木工 · carve；make woodwork 做木工",
+          "pos": "搭配型",
+          "example": "The carpenter carved the wooden chair."
+        },
+        {
+          "text": "plumber",
+          "meaning": "水管工 · plumb；fix pipes 修水管",
+          "pos": "搭配型",
+          "example": "The plumber fixed the leaking pipe."
+        },
+        {
+          "text": "electrician",
+          "meaning": "电工 · wire；install 接线；安装",
+          "pos": "搭配型",
+          "example": "The electrician wired the new house."
+        },
+        {
+          "text": "miner",
+          "meaning": "矿工 · mine 采矿",
+          "pos": "零派生（同形）",
+          "example": "The miners mine coal deep underground."
+        },
+        {
+          "text": "farmer",
+          "meaning": "农民 · farm 务农；耕种",
+          "pos": "零派生（同形）",
+          "example": "The farmer farms wheat on the plain."
+        },
+        {
+          "text": "fisherman",
+          "meaning": "渔民 · fish 捕鱼",
+          "pos": "异形派生",
+          "example": "The fishermen fish at dawn."
+        },
+        {
+          "text": "hunter",
+          "meaning": "猎人 · hunt 狩猎",
+          "pos": "异形派生",
+          "example": "The hunter hunted deer in the forest."
+        },
+        {
+          "text": "chef",
+          "meaning": "主厨 · cook 烹饪",
+          "pos": "异形派生",
+          "example": "The chef cooks the main course."
+        },
+        {
+          "text": "cook",
+          "meaning": "厨师 · cook 烹饪",
+          "pos": "零派生（同形）",
+          "example": "The cook cooks lunch for the guests."
+        },
+        {
+          "text": "waiter",
+          "meaning": "男服务员 · serve；wait tables 上菜；服侍",
+          "pos": "搭配型",
+          "example": "The waiter serves the table politely."
+        },
+        {
+          "text": "waitress",
+          "meaning": "女服务员 · serve 服务",
+          "pos": "搭配型",
+          "example": "The waitress brings the drinks over."
+        },
+        {
+          "text": "bartender",
+          "meaning": "调酒师 · mix drinks 调饮料",
+          "pos": "搭配型",
+          "example": "The bartender mixes cocktails at the bar."
+        },
+        {
+          "text": "barber",
+          "meaning": "理发师（男） · cut hair 理发",
+          "pos": "搭配型",
+          "example": "The barber cuts men's hair."
+        },
+        {
+          "text": "hairdresser",
+          "meaning": "发型师 · style hair 做发型",
+          "pos": "搭配型",
+          "example": "The hairdresser styled her hair."
+        },
+        {
+          "text": "tailor",
+          "meaning": "裁缝 · tailor 缝制；定制",
+          "pos": "零派生（同形）",
+          "example": "The tailor tailored the suit for him."
+        },
+        {
+          "text": "clerk",
+          "meaning": "职员；店员 · clerk 任职；当店员",
+          "pos": "零派生（同形）",
+          "example": "She clerks in a small bookstore."
+        },
+        {
+          "text": "secretary",
+          "meaning": "秘书 · organize；arrange 安排；整理",
+          "pos": "搭配型",
+          "example": "The secretary arranges the schedule."
+        },
+        {
+          "text": "accountant",
+          "meaning": "会计 · keep accounts；audit 做账；审计",
+          "pos": "搭配型",
+          "example": "The accountant audits the annual books."
+        },
+        {
+          "text": "banker",
+          "meaning": "银行家 · work in banking 从事银行业",
+          "pos": "搭配型",
+          "example": "The banker works in a city branch."
+        }
+      ]
+    },
+    {
+      "id": "arts-media",
+      "title": "艺术传媒",
+      "meaning": "",
+      "words": [
+        {
+          "text": "artist",
+          "meaning": "艺术家 · create；paint 创作；作画",
+          "pos": "搭配型",
+          "example": "The artist paints large abstract works."
+        },
+        {
+          "text": "painter",
+          "meaning": "画家；油漆工 · paint 绘画；刷漆",
+          "pos": "异形派生",
+          "example": "The painter paints on canvas."
+        },
+        {
+          "text": "sculptor",
+          "meaning": "雕塑家 · sculpt 雕塑",
+          "pos": "异形派生",
+          "example": "The sculptor sculpts marble figures."
+        },
+        {
+          "text": "photographer",
+          "meaning": "摄影师 · photograph 拍摄",
+          "pos": "零派生（同形）",
+          "example": "The photographer photographs the model."
+        },
+        {
+          "text": "musician",
+          "meaning": "音乐家 · play music；compose 演奏；作曲",
+          "pos": "搭配型",
+          "example": "The musician plays the violin."
+        },
+        {
+          "text": "singer",
+          "meaning": "歌手 · sing 演唱",
+          "pos": "异形派生",
+          "example": "The singer sings a love song."
+        },
+        {
+          "text": "dancer",
+          "meaning": "舞者 · dance 跳舞",
+          "pos": "异形派生",
+          "example": "The dancer dances on stage."
+        },
+        {
+          "text": "actor",
+          "meaning": "男演员 · act 表演",
+          "pos": "异形派生",
+          "example": "The actor acts in a new film."
+        },
+        {
+          "text": "actress",
+          "meaning": "女演员 · act 表演",
+          "pos": "异形派生",
+          "example": "The actress plays the lead role."
+        },
+        {
+          "text": "director",
+          "meaning": "导演；董事 · direct 执导；指挥",
+          "pos": "异形派生",
+          "example": "The director directed the whole play."
+        },
+        {
+          "text": "writer",
+          "meaning": "作家 · write 写作",
+          "pos": "异形派生",
+          "example": "The writer writes every morning."
+        },
+        {
+          "text": "author",
+          "meaning": "作者；作家 · author 撰写",
+          "pos": "零派生（同形）",
+          "example": "He authored three books on history."
+        },
+        {
+          "text": "poet",
+          "meaning": "诗人 · write poetry 写诗",
+          "pos": "搭配型",
+          "example": "The poet writes poems about nature."
+        },
+        {
+          "text": "journalist",
+          "meaning": "记者 · report；write 报道；撰稿",
+          "pos": "异形派生",
+          "example": "The journalist reports from the scene."
+        },
+        {
+          "text": "reporter",
+          "meaning": "记者 · report 报道",
+          "pos": "异形派生",
+          "example": "The reporter reports the news tonight."
+        },
+        {
+          "text": "editor",
+          "meaning": "编辑 · edit 编辑；校订",
+          "pos": "异形派生",
+          "example": "The editor edits the magazine."
+        },
+        {
+          "text": "publisher",
+          "meaning": "出版商 · publish 出版",
+          "pos": "异形派生",
+          "example": "The publisher publishes young readers' books."
+        },
+        {
+          "text": "translator",
+          "meaning": "翻译 · translate 笔译",
+          "pos": "异形派生",
+          "example": "The translator translates the novel."
+        },
+        {
+          "text": "interpreter",
+          "meaning": "口译员 · interpret 口译",
+          "pos": "异形派生",
+          "example": "The interpreter interprets at the meeting."
+        },
+        {
+          "text": "critic",
+          "meaning": "评论家 · criticize 批评；评论",
+          "pos": "异形派生",
+          "example": "The critic criticizes the new film."
+        },
+        {
+          "text": "reviewer",
+          "meaning": "评论者 · review 评论",
+          "pos": "异形派生",
+          "example": "The reviewer reviews the new album."
+        },
+        {
+          "text": "commentator",
+          "meaning": "评论员 · comment 评论；解说",
+          "pos": "异形派生",
+          "example": "The commentator comments on the match."
+        },
+        {
+          "text": "announcer",
+          "meaning": "播音员 · announce 播报",
+          "pos": "异形派生",
+          "example": "The announcer announces the winner."
+        },
+        {
+          "text": "programmer",
+          "meaning": "程序员 · program；code 编程",
+          "pos": "异形派生",
+          "example": "The programmer codes a new app."
+        },
+        {
+          "text": "coder",
+          "meaning": "编码员 · code 编码",
+          "pos": "异形派生",
+          "example": "The coder fixes the bug tonight."
+        }
+      ]
+    },
+    {
+      "id": "business",
+      "title": "商业管理",
+      "meaning": "",
+      "words": [
+        {
+          "text": "manager",
+          "meaning": "经理 · manage 管理",
+          "pos": "异形派生",
+          "example": "The manager manages the sales team."
+        },
+        {
+          "text": "leader",
+          "meaning": "领导 · lead 领导；带领",
+          "pos": "异形派生",
+          "example": "The leader leads the project forward."
+        },
+        {
+          "text": "boss",
+          "meaning": "老板 · manage；direct 管理；指挥",
+          "pos": "搭配型",
+          "example": "The boss directs the whole office."
+        },
+        {
+          "text": "employee",
+          "meaning": "雇员 · work 工作",
+          "pos": "异形派生",
+          "example": "The employee works overtime today."
+        },
+        {
+          "text": "employer",
+          "meaning": "雇主 · employ 雇佣",
+          "pos": "异形派生",
+          "example": "The employer hires ten new staff."
+        },
+        {
+          "text": "worker",
+          "meaning": "工人 · work 工作",
+          "pos": "异形派生",
+          "example": "The workers work in shifts."
+        },
+        {
+          "text": "servant",
+          "meaning": "仆人 · serve 服侍",
+          "pos": "异形派生",
+          "example": "The servant served the family for years."
+        },
+        {
+          "text": "host",
+          "meaning": "主人；主持人 · host 主办；主持",
+          "pos": "零派生（同形）",
+          "example": "She hosts the talk show every week."
+        },
+        {
+          "text": "guide",
+          "meaning": "导游；向导 · guide 引导；带路",
+          "pos": "零派生（同形）",
+          "example": "The guide leads the tourists around the city."
+        },
+        {
+          "text": "customer",
+          "meaning": "顾客 · buy；purchase 购买",
+          "pos": "搭配型",
+          "example": "The customer buys a new coat."
+        },
+        {
+          "text": "client",
+          "meaning": "客户 · consult；hire 咨询；聘请",
+          "pos": "搭配型",
+          "example": "The client hires the lawyer."
+        },
+        {
+          "text": "partner",
+          "meaning": "搭档；伴侣 · partner 合伙；结伴",
+          "pos": "零派生（同形）",
+          "example": "They partnered to run the shop."
+        }
+      ]
+    },
+    {
+      "id": "family",
+      "title": "家庭社交",
+      "meaning": "",
+      "words": [
+        {
+          "text": "parent",
+          "meaning": "父亲；母亲 · parent 抚养；养育",
+          "pos": "零派生（同形）",
+          "example": "Good parents parent their children with care."
+        },
+        {
+          "text": "mother",
+          "meaning": "母亲 · mother 照料；像母亲般照顾",
+          "pos": "零派生（同形）",
+          "example": "She mothers the younger children."
+        },
+        {
+          "text": "father",
+          "meaning": "父亲 · father 生育；抚养",
+          "pos": "零派生（同形）",
+          "example": "He fathered two sons and a daughter."
+        },
+        {
+          "text": "child",
+          "meaning": "孩子 · grow up；be born 成长；出生",
+          "pos": "搭配型",
+          "example": "The child grew up in the countryside."
+        },
+        {
+          "text": "baby",
+          "meaning": "婴儿 · cry；crawl 哭；爬",
+          "pos": "搭配型",
+          "example": "The baby crawls across the floor."
+        },
+        {
+          "text": "friend",
+          "meaning": "朋友 · befriend 结交；善待",
+          "pos": "派生（加前缀 be-)",
+          "example": "She befriended the new girl at school."
+        },
+        {
+          "text": "companion",
+          "meaning": "同伴 · accompany 陪伴",
+          "pos": "异形派生",
+          "example": "The dog accompanies the old man."
+        },
+        {
+          "text": "guest",
+          "meaning": "客人 · visit 拜访；做客",
+          "pos": "搭配型",
+          "example": "The guests visited us last weekend."
+        },
+        {
+          "text": "neighbor",
+          "meaning": "邻居 · live nearby 住在邻近",
+          "pos": "搭配型",
+          "example": "Our neighbor lives next door."
+        },
+        {
+          "text": "relative",
+          "meaning": "亲戚 · visit relatives 探亲",
+          "pos": "搭配型",
+          "example": "The relatives gathered for the wedding."
+        },
+        {
+          "text": "stranger",
+          "meaning": "陌生人 · —（无对应动作，仅身份名词）",
+          "pos": "无",
+          "example": "A stranger knocked on the door."
+        }
+      ]
+    },
+    {
+      "id": "status",
+      "title": "身份阶层",
+      "meaning": "",
+      "words": [
+        {
+          "text": "king",
+          "meaning": "国王 · reign；rule 统治",
+          "pos": "搭配型",
+          "example": "The king reigned for forty years."
+        },
+        {
+          "text": "queen",
+          "meaning": "女王；王后 · reign；rule 统治",
+          "pos": "搭配型",
+          "example": "The queen rules the kingdom wisely."
+        },
+        {
+          "text": "emperor",
+          "meaning": "皇帝 · reign 君临；统治",
+          "pos": "搭配型",
+          "example": "The emperor ruled a vast empire."
+        },
+        {
+          "text": "prince",
+          "meaning": "王子 · —（身份名词）",
+          "pos": "无",
+          "example": "The prince married a commoner."
+        },
+        {
+          "text": "princess",
+          "meaning": "公主 · —（身份名词）",
+          "pos": "无",
+          "example": "The princess loved the garden."
+        },
+        {
+          "text": "knight",
+          "meaning": "骑士 · serve；fight 效忠；作战",
+          "pos": "搭配型",
+          "example": "The knight served his lord."
+        },
+        {
+          "text": "lord",
+          "meaning": "领主；贵族 · rule 统辖",
+          "pos": "搭配型",
+          "example": "The lord ruled the estate."
+        },
+        {
+          "text": "noble",
+          "meaning": "贵族 · —（身份名词）",
+          "pos": "无",
+          "example": "The nobles attended the court."
+        },
+        {
+          "text": "commoner",
+          "meaning": "平民 · —（身份名词）",
+          "pos": "无",
+          "example": "The commoners paid taxes to the lord."
+        },
+        {
+          "text": "hero",
+          "meaning": "英雄 · act bravely 英勇行事",
+          "pos": "搭配型",
+          "example": "The hero saved the child from the fire."
+        },
+        {
+          "text": "villain",
+          "meaning": "反派；坏人 · plot；scheming 密谋作恶",
+          "pos": "搭配型",
+          "example": "The villain plotted against the hero."
+        },
+        {
+          "text": "fan",
+          "meaning": "粉丝；爱好者 · follow；adore 追随；喜爱",
+          "pos": "搭配型",
+          "example": "Fans follow the band on tour."
+        },
+        {
+          "text": "audience",
+          "meaning": "观众；听众 · watch；listen 观看；聆听",
+          "pos": "搭配型",
+          "example": "The audience listened to the speech."
+        },
+        {
+          "text": "spectator",
+          "meaning": "观众 · watch 观看",
+          "pos": "异形派生",
+          "example": "The spectators watched the match."
+        },
+        {
+          "text": "amateur",
+          "meaning": "业余爱好者 · —（身份名词）",
+          "pos": "无",
+          "example": "He plays the piano as an amateur."
+        },
+        {
+          "text": "professional",
+          "meaning": "专业人士 · —（身份名词）",
+          "pos": "无",
+          "example": "She is a professional in marketing."
+        }
+      ]
+    },
+    {
+      "id": "sports",
+      "title": "体育竞技",
+      "meaning": "",
+      "words": [
+        {
+          "text": "athlete",
+          "meaning": "运动员 · compete；train 参赛；训练",
+          "pos": "搭配型",
+          "example": "The athlete competes in the Olympics."
+        },
+        {
+          "text": "player",
+          "meaning": "选手；队员 · play 比赛；打球",
+          "pos": "异形派生",
+          "example": "The player plays forward."
+        },
+        {
+          "text": "runner",
+          "meaning": "跑步者 · run 跑",
+          "pos": "异形派生",
+          "example": "The runner runs every morning."
+        },
+        {
+          "text": "swimmer",
+          "meaning": "游泳者 · swim 游泳",
+          "pos": "异形派生",
+          "example": "The swimmer swims across the lake."
+        },
+        {
+          "text": "cyclist",
+          "meaning": "骑行者 · cycle 骑自行车",
+          "pos": "异形派生",
+          "example": "The cyclist cycles to work."
+        },
+        {
+          "text": "climber",
+          "meaning": "登山者 · climb 攀登",
+          "pos": "异形派生",
+          "example": "The climber climbs the steep wall."
+        },
+        {
+          "text": "walker",
+          "meaning": "步行者 · walk 走路",
+          "pos": "异形派生",
+          "example": "The walker walks in the park."
+        },
+        {
+          "text": "rider",
+          "meaning": "骑手；乘车人 · ride 骑；乘",
+          "pos": "异形派生",
+          "example": "The rider rides a horse."
+        },
+        {
+          "text": "driver",
+          "meaning": "驾驶员 · drive 驾驶",
+          "pos": "异形派生",
+          "example": "The driver drives carefully."
+        },
+        {
+          "text": "referee",
+          "meaning": "裁判 · referee；officiate 判罚",
+          "pos": "零派生（同形）",
+          "example": "The referee referees the final match."
+        },
+        {
+          "text": "umpire",
+          "meaning": "裁判（球类） · umpire 判罚",
+          "pos": "零派生（同形）",
+          "example": "The umpire umpires the tennis game."
+        },
+        {
+          "text": "champion",
+          "meaning": "冠军 · win；defend title 夺冠；卫冕",
+          "pos": "搭配型",
+          "example": "The champion defended his title."
+        },
+        {
+          "text": "sailor",
+          "meaning": "水手 · sail 航行",
+          "pos": "异形派生",
+          "example": "The sailors sail across the ocean."
+        },
+        {
+          "text": "pilot",
+          "meaning": "飞行员 · pilot 驾驶（飞行器）",
+          "pos": "零派生（同形）",
+          "example": "The pilot pilots the plane home."
+        },
+        {
+          "text": "captain",
+          "meaning": "船长；机长；队长 · captain 率领；掌舵",
+          "pos": "零派生（同形）",
+          "example": "The captain captains the national team."
+        }
+      ]
+    }
   ]
 };
 
@@ -13812,7 +14760,7 @@ function getWordDetails(group, word) {
     const audio = new Audio();
     const VOCAB_KEY = 'wordAtlasVocabV1';
     const PASS_KEY = 'wordAtlasPassV1';
-    const LIBRARY_NAMES = { highFrequency:'同义词高频', extended:'同义词扩展', core1000:'核心1000', vocab:'生词本' };
+    const LIBRARY_NAMES = { highFrequency:'同义词高频', extended:'同义词扩展', core1000:'核心1000', personVerbs:'人物动词', vocab:'生词本' };
     function readJson(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }
     function writeJson(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
     let vocab = new Set(readJson(VOCAB_KEY, []));
@@ -13915,7 +14863,7 @@ function getWordDetails(group, word) {
       state.lastTrigger = trigger;
       playAudio(found.word.text);
       document.querySelector('#dialog-word').textContent = found.word.text;
-      document.querySelector('#dialog-meaning').textContent = found.word.meaning || found.group.meaning;
+      document.querySelector('#dialog-meaning').textContent = (found.word.meaning || found.group.meaning) + (found.word.example ? `｜${found.word.example}` : '');
       document.querySelector('#dialog-meta').textContent = [found.word.pos, found.word.rank ? `第 ${found.word.rank} 词` : '', found.group.title].filter(Boolean).join(' · ');
       syncVocabButton(document.querySelector('#vocab-button'), found.id);
       const link = document.querySelector('#youdao-link');
@@ -13953,7 +14901,7 @@ function getWordDetails(group, word) {
       document.querySelector('#review-progress').textContent = `${review.group.title} · ${review.passed.size}/${review.group.words.length}`;
       document.querySelector('#review-word').textContent = word.text;
       document.querySelector('#review-meta').textContent = [word.pos, word.rank ? `第 ${word.rank} 词` : '', group.title].filter(Boolean).join(' · ');
-      document.querySelector('#review-meaning').textContent = word.meaning || group.meaning;
+      document.querySelector('#review-meaning').textContent = (word.meaning || group.meaning) + (word.example ? `｜${word.example}` : '');
       document.querySelector('#review-meaning-block').hidden = true;
       document.querySelector('#review-show').hidden = false;
       document.querySelector('#review-fail').hidden = true;
