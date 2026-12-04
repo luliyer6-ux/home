@@ -328,6 +328,7 @@
           <button type="button" data-library="extended" aria-pressed="false">同义词扩展</button>
           <button type="button" data-library="core1000" aria-pressed="false">核心1000</button>
           <button type="button" data-library="personVerbs" aria-pressed="false">人物动词</button>
+          <button type="button" data-library="verbGroups" aria-pressed="false">动词聚合</button>
           <button type="button" data-library="vocab" aria-pressed="false">生词本</button>
         </div>
         <div class="search-box">
@@ -14723,6 +14724,694 @@ const LIBRARIES = {
         }
       ]
     }
+  ],
+  "verbGroups": [
+    {
+      "id": "teaching",
+      "title": "教学·研究",
+      "meaning": "",
+      "words": [
+        {
+          "text": "teach",
+          "meaning": "教；授课",
+          "pos": "teacher"
+        },
+        {
+          "text": "lecture",
+          "meaning": "讲授",
+          "pos": "lecturer"
+        },
+        {
+          "text": "tutor",
+          "meaning": "单独辅导",
+          "pos": "tutor"
+        },
+        {
+          "text": "coach",
+          "meaning": "训练；指导",
+          "pos": "coach"
+        },
+        {
+          "text": "train",
+          "meaning": "训练",
+          "pos": "trainer"
+        },
+        {
+          "text": "mentor",
+          "meaning": "指导；带教",
+          "pos": "mentor"
+        },
+        {
+          "text": "study",
+          "meaning": "学习",
+          "pos": "student"
+        },
+        {
+          "text": "research",
+          "meaning": "研究",
+          "pos": "researcher"
+        },
+        {
+          "text": "analyze",
+          "meaning": "分析",
+          "pos": "analyst"
+        },
+        {
+          "text": "learn",
+          "meaning": "学习",
+          "pos": "novice"
+        },
+        {
+          "text": "specialize",
+          "meaning": "专攻",
+          "pos": "expert"
+        }
+      ]
+    },
+    {
+      "id": "medical-care",
+      "title": "医护·诊疗",
+      "meaning": "",
+      "words": [
+        {
+          "text": "practice medicine",
+          "meaning": "行医",
+          "pos": "doctor"
+        },
+        {
+          "text": "nurse",
+          "meaning": "护理；照料",
+          "pos": "nurse"
+        },
+        {
+          "text": "operate (on)",
+          "meaning": "做手术",
+          "pos": "surgeon"
+        },
+        {
+          "text": "drill",
+          "meaning": "钻牙",
+          "pos": "dentist"
+        },
+        {
+          "text": "fill teeth",
+          "meaning": "补牙",
+          "pos": "dentist"
+        },
+        {
+          "text": "treat animals",
+          "meaning": "治疗动物",
+          "pos": "vet"
+        },
+        {
+          "text": "counsel",
+          "meaning": "咨询",
+          "pos": "therapist"
+        },
+        {
+          "text": "dispense medicine",
+          "meaning": "配药",
+          "pos": "pharmacist"
+        },
+        {
+          "text": "receive treatment",
+          "meaning": "接受治疗",
+          "pos": "patient"
+        }
+      ]
+    },
+    {
+      "id": "law-military-verbs",
+      "title": "法律·军事",
+      "meaning": "",
+      "words": [
+        {
+          "text": "judge",
+          "meaning": "审判；判断",
+          "pos": "judge"
+        },
+        {
+          "text": "serve on a jury",
+          "meaning": "担任陪审",
+          "pos": "juror"
+        },
+        {
+          "text": "witness",
+          "meaning": "目击；作证",
+          "pos": "witness"
+        },
+        {
+          "text": "suspect",
+          "meaning": "怀疑",
+          "pos": "suspect"
+        },
+        {
+          "text": "investigate",
+          "meaning": "侦查",
+          "pos": "detective"
+        },
+        {
+          "text": "police",
+          "meaning": "维持治安",
+          "pos": "police officer"
+        },
+        {
+          "text": "arrest",
+          "meaning": "逮捕",
+          "pos": "police officer"
+        },
+        {
+          "text": "guard",
+          "meaning": "守卫；看守",
+          "pos": "guard"
+        },
+        {
+          "text": "serve",
+          "meaning": "服役",
+          "pos": "soldier"
+        },
+        {
+          "text": "fight",
+          "meaning": "作战；战斗",
+          "pos": "soldier"
+        },
+        {
+          "text": "spy",
+          "meaning": "刺探；暗中监视",
+          "pos": "spy"
+        },
+        {
+          "text": "rebel",
+          "meaning": "反叛；起义",
+          "pos": "rebel"
+        },
+        {
+          "text": "betray",
+          "meaning": "背叛",
+          "pos": "traitor"
+        },
+        {
+          "text": "inform",
+          "meaning": "告发；举报",
+          "pos": "informer"
+        },
+        {
+          "text": "imprison",
+          "meaning": "监禁",
+          "pos": "prisoner"
+        },
+        {
+          "text": "enslave",
+          "meaning": "奴役",
+          "pos": "slave"
+        },
+        {
+          "text": "suffer",
+          "meaning": "受害；受苦",
+          "pos": "victim"
+        },
+        {
+          "text": "oppose",
+          "meaning": "对抗；反对",
+          "pos": "enemy"
+        },
+        {
+          "text": "ally",
+          "meaning": "结盟",
+          "pos": "ally"
+        },
+        {
+          "text": "compete",
+          "meaning": "竞争",
+          "pos": "rival"
+        }
+      ]
+    },
+    {
+      "id": "engineering-service",
+      "title": "工程·生产·服务",
+      "meaning": "",
+      "words": [
+        {
+          "text": "engineer",
+          "meaning": "设计；策划",
+          "pos": "engineer"
+        },
+        {
+          "text": "repair",
+          "meaning": "修理",
+          "pos": "mechanic"
+        },
+        {
+          "text": "fix",
+          "meaning": "修理",
+          "pos": "mechanic"
+        },
+        {
+          "text": "build",
+          "meaning": "建造",
+          "pos": "builder"
+        },
+        {
+          "text": "carve",
+          "meaning": "做木工",
+          "pos": "carpenter"
+        },
+        {
+          "text": "make woodwork",
+          "meaning": "做木工",
+          "pos": "carpenter"
+        },
+        {
+          "text": "plumb",
+          "meaning": "修水管",
+          "pos": "plumber"
+        },
+        {
+          "text": "wire",
+          "meaning": "接线",
+          "pos": "electrician"
+        },
+        {
+          "text": "install",
+          "meaning": "安装",
+          "pos": "electrician"
+        },
+        {
+          "text": "mine",
+          "meaning": "采矿",
+          "pos": "miner"
+        },
+        {
+          "text": "farm",
+          "meaning": "务农；耕种",
+          "pos": "farmer"
+        },
+        {
+          "text": "fish",
+          "meaning": "捕鱼",
+          "pos": "fisherman"
+        },
+        {
+          "text": "hunt",
+          "meaning": "狩猎",
+          "pos": "hunter"
+        },
+        {
+          "text": "cook",
+          "meaning": "烹饪",
+          "pos": "chef"
+        },
+        {
+          "text": "serve",
+          "meaning": "上菜；服侍",
+          "pos": "waiter"
+        },
+        {
+          "text": "wait tables",
+          "meaning": "上菜",
+          "pos": "waiter"
+        },
+        {
+          "text": "mix drinks",
+          "meaning": "调饮料",
+          "pos": "bartender"
+        },
+        {
+          "text": "cut hair",
+          "meaning": "理发",
+          "pos": "barber"
+        },
+        {
+          "text": "style hair",
+          "meaning": "做发型",
+          "pos": "hairdresser"
+        },
+        {
+          "text": "tailor",
+          "meaning": "缝制；定制",
+          "pos": "tailor"
+        },
+        {
+          "text": "clerk",
+          "meaning": "任职；当店员",
+          "pos": "clerk"
+        },
+        {
+          "text": "organize",
+          "meaning": "安排；整理",
+          "pos": "secretary"
+        },
+        {
+          "text": "arrange",
+          "meaning": "安排；整理",
+          "pos": "secretary"
+        },
+        {
+          "text": "keep accounts",
+          "meaning": "做账",
+          "pos": "accountant"
+        },
+        {
+          "text": "audit",
+          "meaning": "审计",
+          "pos": "accountant"
+        }
+      ]
+    },
+    {
+      "id": "arts-media-verbs",
+      "title": "艺术·传媒·创作",
+      "meaning": "",
+      "words": [
+        {
+          "text": "create",
+          "meaning": "创作",
+          "pos": "artist"
+        },
+        {
+          "text": "paint",
+          "meaning": "作画；绘画",
+          "pos": "artist"
+        },
+        {
+          "text": "sculpt",
+          "meaning": "雕塑",
+          "pos": "sculptor"
+        },
+        {
+          "text": "photograph",
+          "meaning": "拍摄",
+          "pos": "photographer"
+        },
+        {
+          "text": "play music",
+          "meaning": "演奏",
+          "pos": "musician"
+        },
+        {
+          "text": "compose",
+          "meaning": "作曲",
+          "pos": "musician"
+        },
+        {
+          "text": "sing",
+          "meaning": "演唱",
+          "pos": "singer"
+        },
+        {
+          "text": "dance",
+          "meaning": "跳舞",
+          "pos": "dancer"
+        },
+        {
+          "text": "act",
+          "meaning": "表演",
+          "pos": "actor"
+        },
+        {
+          "text": "direct",
+          "meaning": "执导；指挥",
+          "pos": "director"
+        },
+        {
+          "text": "write",
+          "meaning": "写作",
+          "pos": "writer"
+        },
+        {
+          "text": "author",
+          "meaning": "撰写",
+          "pos": "author"
+        },
+        {
+          "text": "write poetry",
+          "meaning": "写诗",
+          "pos": "poet"
+        },
+        {
+          "text": "report",
+          "meaning": "报道",
+          "pos": "reporter"
+        },
+        {
+          "text": "edit",
+          "meaning": "编辑；校订",
+          "pos": "editor"
+        },
+        {
+          "text": "publish",
+          "meaning": "出版",
+          "pos": "publisher"
+        },
+        {
+          "text": "translate",
+          "meaning": "笔译",
+          "pos": "translator"
+        },
+        {
+          "text": "interpret",
+          "meaning": "口译",
+          "pos": "interpreter"
+        },
+        {
+          "text": "criticize",
+          "meaning": "批评；评论",
+          "pos": "critic"
+        },
+        {
+          "text": "review",
+          "meaning": "评论",
+          "pos": "reviewer"
+        },
+        {
+          "text": "comment",
+          "meaning": "评论；解说",
+          "pos": "commentator"
+        },
+        {
+          "text": "announce",
+          "meaning": "播报",
+          "pos": "announcer"
+        },
+        {
+          "text": "program",
+          "meaning": "编程",
+          "pos": "programmer"
+        },
+        {
+          "text": "code",
+          "meaning": "编码",
+          "pos": "coder"
+        }
+      ]
+    },
+    {
+      "id": "business-verbs",
+      "title": "商业·管理",
+      "meaning": "",
+      "words": [
+        {
+          "text": "manage",
+          "meaning": "管理",
+          "pos": "manager"
+        },
+        {
+          "text": "lead",
+          "meaning": "领导；带领",
+          "pos": "leader"
+        },
+        {
+          "text": "employ",
+          "meaning": "雇佣",
+          "pos": "employer"
+        },
+        {
+          "text": "work",
+          "meaning": "工作",
+          "pos": "employee"
+        },
+        {
+          "text": "host",
+          "meaning": "主办；主持",
+          "pos": "host"
+        },
+        {
+          "text": "guide",
+          "meaning": "引导；带路",
+          "pos": "guide"
+        },
+        {
+          "text": "buy",
+          "meaning": "购买",
+          "pos": "customer"
+        },
+        {
+          "text": "purchase",
+          "meaning": "购买",
+          "pos": "customer"
+        },
+        {
+          "text": "consult",
+          "meaning": "咨询",
+          "pos": "client"
+        },
+        {
+          "text": "hire",
+          "meaning": "聘请",
+          "pos": "client"
+        },
+        {
+          "text": "partner",
+          "meaning": "合伙；结伴",
+          "pos": "partner"
+        }
+      ]
+    },
+    {
+      "id": "family-verbs",
+      "title": "家庭·社交",
+      "meaning": "",
+      "words": [
+        {
+          "text": "parent",
+          "meaning": "抚养；养育",
+          "pos": "parent"
+        },
+        {
+          "text": "mother",
+          "meaning": "照料",
+          "pos": "mother"
+        },
+        {
+          "text": "father",
+          "meaning": "生育；抚养",
+          "pos": "father"
+        },
+        {
+          "text": "grow up",
+          "meaning": "成长",
+          "pos": "child"
+        },
+        {
+          "text": "be born",
+          "meaning": "出生",
+          "pos": "child"
+        },
+        {
+          "text": "cry",
+          "meaning": "哭",
+          "pos": "baby"
+        },
+        {
+          "text": "crawl",
+          "meaning": "爬",
+          "pos": "baby"
+        },
+        {
+          "text": "befriend",
+          "meaning": "结交；善待",
+          "pos": "friend"
+        },
+        {
+          "text": "accompany",
+          "meaning": "陪伴",
+          "pos": "companion"
+        },
+        {
+          "text": "visit",
+          "meaning": "拜访；做客",
+          "pos": "guest"
+        },
+        {
+          "text": "live nearby",
+          "meaning": "住在邻近",
+          "pos": "neighbor"
+        }
+      ]
+    },
+    {
+      "id": "sports-verbs",
+      "title": "出行·竞技",
+      "meaning": "",
+      "words": [
+        {
+          "text": "run",
+          "meaning": "跑",
+          "pos": "runner"
+        },
+        {
+          "text": "swim",
+          "meaning": "游泳",
+          "pos": "swimmer"
+        },
+        {
+          "text": "cycle",
+          "meaning": "骑自行车",
+          "pos": "cyclist"
+        },
+        {
+          "text": "climb",
+          "meaning": "攀登",
+          "pos": "climber"
+        },
+        {
+          "text": "walk",
+          "meaning": "走路",
+          "pos": "walker"
+        },
+        {
+          "text": "ride",
+          "meaning": "骑；乘",
+          "pos": "rider"
+        },
+        {
+          "text": "drive",
+          "meaning": "驾驶",
+          "pos": "driver"
+        },
+        {
+          "text": "play",
+          "meaning": "比赛；打球",
+          "pos": "player"
+        },
+        {
+          "text": "referee",
+          "meaning": "判罚",
+          "pos": "referee"
+        },
+        {
+          "text": "umpire",
+          "meaning": "判罚",
+          "pos": "umpire"
+        },
+        {
+          "text": "win",
+          "meaning": "夺冠",
+          "pos": "champion"
+        },
+        {
+          "text": "defend title",
+          "meaning": "卫冕",
+          "pos": "champion"
+        },
+        {
+          "text": "sail",
+          "meaning": "航行",
+          "pos": "sailor"
+        },
+        {
+          "text": "pilot",
+          "meaning": "驾驶（飞行器）",
+          "pos": "pilot"
+        },
+        {
+          "text": "captain",
+          "meaning": "率领；掌舵",
+          "pos": "captain"
+        }
+      ]
+    }
   ]
 };
 
@@ -14760,7 +15449,7 @@ function getWordDetails(group, word) {
     const audio = new Audio();
     const VOCAB_KEY = 'wordAtlasVocabV1';
     const PASS_KEY = 'wordAtlasPassV1';
-    const LIBRARY_NAMES = { highFrequency:'同义词高频', extended:'同义词扩展', core1000:'核心1000', personVerbs:'人物动词', vocab:'生词本' };
+    const LIBRARY_NAMES = { highFrequency:'同义词高频', extended:'同义词扩展', core1000:'核心1000', personVerbs:'人物动词', verbGroups:'动词聚合', vocab:'生词本' };
     function readJson(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }
     function writeJson(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
     let vocab = new Set(readJson(VOCAB_KEY, []));
