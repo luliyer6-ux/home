@@ -144,6 +144,15 @@
       "url": "./works/word-atlas.html",
       "cover": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgMTE2MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJXb3JkIEF0bGFzIGNvdmVyIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InBhcGVyIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMyMDMxM2YiLz48c3RvcCBvZmZzZXQ9Ii41OCIgc3RvcC1jb2xvcj0iIzMxNTY2YiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2U4ZjBlNyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI5MDAiIGhlaWdodD0iMTE2MCIgZmlsbD0idXJsKCNwYXBlcikiLz48dGV4dCB4PSI3MCIgeT0iMjEwIiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZm9udC1zaXplPSI5MiIgZmlsbD0iI2ZmZjllZCI+V29yZDwvdGV4dD48dGV4dCB4PSI3MCIgeT0iMzMwIiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZm9udC1zaXplPSIxMjAiIGZpbGw9IiNmZjlhN2YiPkF0bGFzPC90ZXh0Pjx0ZXh0IHg9Ijc0IiB5PSI0MzAiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjM0IiBmaWxsPSIjYmFjN2M4Ij7lkIzkuYnor40gwrcg5qC45b+DMTAwMDwvdGV4dD48dGV4dCB4PSI3NCIgeT0iMTAzMCIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjgiIGZpbGw9IiNmZmY5ZWQiPui/h+WFsyDCtyDnlJ/or43mnKw8L3RleHQ+PC9zdmc+",
       "exam": true
+    },
+    {
+      "name": "核心1000语感文章",
+      "zh": "10篇流畅文章完整覆盖核心1000词，点词朗读与生词本",
+      "en": "Core 1000 Articles: fluent reading with tap-to-hear words",
+      "ja": "コア1000語感記事",
+      "url": "./works/core1000-articles.html",
+      "cover": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgMTE2MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJDb3JlIDEwMDAgQXJ0aWNsZXMgY292ZXIiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0icGFwZXIiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyMDMxM2YiLz48c3RvcCBvZmZzZXQ9Ii41OCIgc3RvcC1jb2xvcj0iIzMxNTY2YiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzhlYThlNyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI5MDAiIGhlaWdodD0iMTE2MCIgZmlsbD0idXJsKCNwYXBlcikiLz48dGV4dCB4PSI3MCIgeT0iMjEwIiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZm9udC1zaXplPSI5MiIgZmlsbD0iI2ZmZjdlNiI+UmVhZDwvdGV4dD48dGV4dCB4PSI3MCIgeT0iMzMwIiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZm9udC1zaXplPSIxMjAiIGZpbGw9IiNmZmY3ZTYiPjEwMDA8L3RleHQ+PHRleHQgeD0iNzQiIHk9IjQzMCIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzQiIGZpbGw9IiNiOGM3ZDgiPkNvcmUgMTAwMCBBcnRpY2xlczwvdGV4dD48dGV4dCB4PSI3NCIgeT0iMTAzMCIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjgiIGZpbGw9IiNmZmY3ZTYiPuivreaEn+aWh+eroCDCtyDngrnor43mnJfor7s8L3RleHQ+PC9zdmc+",
+      "exam": true
     }
   ],
   "knownPaths": [
@@ -162,6 +171,7 @@
     "recitation-flashcards.html",
     "synonym-atlas.html",
     "core-1000.html",
-    "word-atlas.html"
+    "word-atlas.html",
+    "core1000-articles.html"
   ]
 }
