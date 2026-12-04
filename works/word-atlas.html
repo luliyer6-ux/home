@@ -40,11 +40,16 @@
     [hidden] { display: none !important; }
     .shell { width: min(1280px, calc(100% - 48px)); margin-inline: auto; }
     .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-      padding-block: 24px;
+      flex-wrap: wrap;
+      gap: 14px 20px;
+      padding-block: 16px;
+      background: rgb(247 243 233 / 92%);
+      backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--line);
       font-size: 12px;
       font-weight: 700;
@@ -119,18 +124,17 @@
     .stat strong { font-family: Georgia, serif; font-size: 26px; font-weight: 400; }
     .stat span { color: var(--muted); font-size: 13px; }
     .toolbar {
-      position: sticky;
-      top: 0;
-      z-index: 10;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      padding-block: 16px;
-      border-block: 1px solid var(--line);
-      background: rgb(247 243 233 / 88%);
-      backdrop-filter: blur(16px);
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 12px;
+      flex: 1 1 auto;
+      min-width: 0;
     }
+    .person-view { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #e9e5da; }
+    .person-view button { min-height: 34px; padding: 6px 14px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; font-size: 13px; font-weight: 700; }
+    .person-view button[aria-pressed="true"] { color: #fff; background: var(--ink); }
     .library-tabs { display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: #e9e5da; }
     .library-tabs button {
       min-height: 42px;
@@ -144,11 +148,11 @@
       transition: color 180ms ease, background 180ms ease, box-shadow 180ms ease;
     }
     .library-tabs button[aria-pressed="true"] { color: #fff; background: var(--ink); box-shadow: 0 5px 14px rgb(28 43 57 / 16%); }
-    .search-box { position: relative; flex: 0 1 360px; }
+    .search-box { position: relative; flex: 0 1 300px; }
     .search-box svg { position: absolute; left: 16px; top: 50%; width: 18px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
     .search-box input {
       width: 100%;
-      min-height: 52px;
+      min-height: 46px;
       padding: 12px 18px 12px 46px;
       border: 1px solid var(--line);
       border-radius: 999px;
@@ -281,11 +285,15 @@
       .hero-summary { grid-template-columns: 1fr; }
       .big-count { font-size: 48px; }
       .stats { gap: 16px 22px; }
-      .toolbar { position: static; flex-direction: column; align-items: stretch; gap: 12px; }
-      .library-tabs { display: grid; grid-template-columns: 1fr 1fr; }
-      .library-tabs button { padding-inline: 10px; }
+      .site-header { position: static; flex-direction: column; align-items: stretch; gap: 12px; padding-block: 14px; }
+      .toolbar { flex-direction: column; align-items: stretch; gap: 10px; }
+      .library-tabs { display: flex; overflow-x: auto; scrollbar-width: none; padding: 4px; }
+      .library-tabs::-webkit-scrollbar { display: none; }
+      .library-tabs button { flex: 0 0 auto; min-height: 40px; padding: 8px 14px; font-size: 13px; }
       .search-box { flex-basis: auto; }
-      .collection-meta { align-items: start; font-size: 12px; }
+      .collection-meta { align-items: center; font-size: 12px; padding-top: 16px; }
+      .word-poster { padding: 18px; }
+      .word-cloud button { min-height: 40px; }
       #library-note { max-width: 65%; }
       .groups { gap: 14px; padding-bottom: 48px; }
       .word-poster { border-radius: 18px; }
@@ -316,28 +324,28 @@
 <body>
   <header class="site-header shell">
     <div class="brand"><span class="brand-mark" aria-hidden="true">S</span><span>Word Atlas</span></div>
-    
-  </header>
-  <main class="shell">
-    
-    
-    <section aria-label="同义词词库">
-      <div class="toolbar">
+    <div class="toolbar">
         <div class="library-tabs" role="group" aria-label="选择词库">
           <button type="button" data-library="highFrequency" aria-pressed="true">同义词高频</button>
           <button type="button" data-library="extended" aria-pressed="false">同义词扩展</button>
           <button type="button" data-library="core1000" aria-pressed="false">核心1000</button>
           <button type="button" data-library="personVerbs" aria-pressed="false">人物动词</button>
-          <button type="button" data-library="verbGroups" aria-pressed="false">动词聚合</button>
           <button type="button" data-library="vocab" aria-pressed="false">生词本</button>
         </div>
         <div class="search-box">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
           <input id="search-input" type="search" autocomplete="off" placeholder="搜索英文、中文或主题…" aria-label="搜索当前词库">
         </div>
-      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section aria-label="同义词词库">
       <div class="collection-meta">
         <span id="result-count" aria-live="polite">156 个词条</span>
+        <div class="person-view" id="person-view" role="group" aria-label="人物动词视图" hidden>
+          <button type="button" data-person-view="person" aria-pressed="true">按人物</button>
+          <button type="button" data-person-view="verb" aria-pressed="false">按动词</button>
+        </div>
         
       </div>
       <div id="groups" class="groups"></div>
@@ -14754,7 +14762,7 @@ const LIBRARIES = {
         {
           "text": "train",
           "meaning": "训练",
-          "pos": "trainer"
+          "pos": "trainer · athlete"
         },
         {
           "text": "mentor",
@@ -14764,12 +14772,12 @@ const LIBRARIES = {
         {
           "text": "study",
           "meaning": "学习",
-          "pos": "student"
+          "pos": "student · pupil · scholar"
         },
         {
           "text": "research",
           "meaning": "研究",
-          "pos": "researcher"
+          "pos": "researcher · scholar"
         },
         {
           "text": "analyze",
@@ -14779,7 +14787,7 @@ const LIBRARIES = {
         {
           "text": "learn",
           "meaning": "学习",
-          "pos": "novice"
+          "pos": "novice · beginner"
         },
         {
           "text": "specialize",
@@ -14893,7 +14901,7 @@ const LIBRARIES = {
         {
           "text": "fight",
           "meaning": "作战；战斗",
-          "pos": "soldier"
+          "pos": "soldier · warrior · enemy"
         },
         {
           "text": "spy",
@@ -14933,7 +14941,7 @@ const LIBRARIES = {
         {
           "text": "oppose",
           "meaning": "对抗；反对",
-          "pos": "enemy"
+          "pos": "enemy · opponent"
         },
         {
           "text": "ally",
@@ -14943,7 +14951,7 @@ const LIBRARIES = {
         {
           "text": "compete",
           "meaning": "竞争",
-          "pos": "rival"
+          "pos": "rival · athlete"
         }
       ]
     },
@@ -15020,12 +15028,12 @@ const LIBRARIES = {
         {
           "text": "cook",
           "meaning": "烹饪",
-          "pos": "chef"
+          "pos": "chef · cook"
         },
         {
           "text": "serve",
           "meaning": "上菜；服侍",
-          "pos": "waiter"
+          "pos": "waiter · waitress · servant"
         },
         {
           "text": "wait tables",
@@ -15092,7 +15100,7 @@ const LIBRARIES = {
         {
           "text": "paint",
           "meaning": "作画；绘画",
-          "pos": "artist"
+          "pos": "artist · painter"
         },
         {
           "text": "sculpt",
@@ -15132,12 +15140,12 @@ const LIBRARIES = {
         {
           "text": "direct",
           "meaning": "执导；指挥",
-          "pos": "director"
+          "pos": "director · boss"
         },
         {
           "text": "write",
           "meaning": "写作",
-          "pos": "writer"
+          "pos": "writer · journalist"
         },
         {
           "text": "author",
@@ -15152,7 +15160,7 @@ const LIBRARIES = {
         {
           "text": "report",
           "meaning": "报道",
-          "pos": "reporter"
+          "pos": "journalist · reporter"
         },
         {
           "text": "edit",
@@ -15202,7 +15210,7 @@ const LIBRARIES = {
         {
           "text": "code",
           "meaning": "编码",
-          "pos": "coder"
+          "pos": "programmer · coder"
         }
       ]
     },
@@ -15214,12 +15222,12 @@ const LIBRARIES = {
         {
           "text": "manage",
           "meaning": "管理",
-          "pos": "manager"
+          "pos": "manager · boss"
         },
         {
           "text": "lead",
           "meaning": "领导；带领",
-          "pos": "leader"
+          "pos": "leader · guide"
         },
         {
           "text": "employ",
@@ -15229,7 +15237,7 @@ const LIBRARIES = {
         {
           "text": "work",
           "meaning": "工作",
-          "pos": "employee"
+          "pos": "employee · worker"
         },
         {
           "text": "host",
@@ -15259,7 +15267,7 @@ const LIBRARIES = {
         {
           "text": "hire",
           "meaning": "聘请",
-          "pos": "client"
+          "pos": "client · employer"
         },
         {
           "text": "partner",
@@ -15321,7 +15329,7 @@ const LIBRARIES = {
         {
           "text": "visit",
           "meaning": "拜访；做客",
-          "pos": "guest"
+          "pos": "guest · relative"
         },
         {
           "text": "live nearby",
@@ -15441,7 +15449,7 @@ function getWordDetails(group, word) {
 }
   </script>
   <script id="app-script">
-    const state = { library: 'highFrequency', query: '', lastTrigger: null, current: null, review: null };
+    const state = { library: 'highFrequency', personView: 'person', query: '', lastTrigger: null, current: null, review: null };
     const groupsElement = document.querySelector('#groups');
     const searchInput = document.querySelector('#search-input');
     const dialog = document.querySelector('#word-dialog');
@@ -15474,8 +15482,10 @@ function getWordDetails(group, word) {
       }
       return [{ id:'all', title:'生词本', meaning:'', words }];
     }
+    function effectiveLibrary() { return state.library === 'personVerbs' && state.personView === 'verb' ? 'verbGroups' : state.library; }
     function currentGroups() {
-      const groups = state.library === 'vocab' ? vocabGroups() : LIBRARIES[state.library];
+      const lib = effectiveLibrary();
+      const groups = lib === 'vocab' ? vocabGroups() : LIBRARIES[lib];
       return searchGroups(groups, state.query);
     }
     function passInfo(library, group) {
@@ -15511,7 +15521,7 @@ function getWordDetails(group, word) {
         const total = document.createElement('span');
         total.className = 'word-total';
         total.textContent = `${group.words.length} 词`;
-        const info = passInfo(state.library, group);
+        const info = passInfo(effectiveLibrary(), group);
         const passButton = document.createElement('button');
         passButton.type = 'button';
         passButton.className = `pass-button${info.done ? ' done' : ''}`;
@@ -15524,7 +15534,7 @@ function getWordDetails(group, word) {
         for (const word of group.words) {
           const button = document.createElement('button');
           button.type = 'button';
-          button.dataset.library = word._library || state.library;
+          button.dataset.library = word._library || effectiveLibrary();
           button.dataset.groupId = word._groupId || group.id;
           button.dataset.word = word.text;
           button.textContent = word.text;
@@ -15563,14 +15573,15 @@ function getWordDetails(group, word) {
     }
     function savePass() { writeJson(PASS_KEY, passState); }
     function startReview(groupId) {
-      const groups = state.library === 'vocab' ? vocabGroups() : LIBRARIES[state.library];
+      const lib = effectiveLibrary();
+      const groups = lib === 'vocab' ? vocabGroups() : LIBRARIES[lib];
       const group = groups.find(item => item.id === groupId);
       if (!group || !group.words.length) return;
-      const key = groupKey(state.library, group.id);
+      const key = groupKey(lib, group.id);
       let passed = new Set(passState[key]?.passed || []);
-      let queue = group.words.map(word => findWord(word._library || state.library, word._groupId || group.id, word.text)).filter(item => !passed.has(item.id));
-      if (!queue.length) { passed = new Set(); queue = group.words.map(word => findWord(word._library || state.library, word._groupId || group.id, word.text)); }
-      state.review = { library: state.library, group, key, passed, queue, current: null };
+      let queue = group.words.map(word => findWord(word._library || lib, word._groupId || group.id, word.text)).filter(item => !passed.has(item.id));
+      if (!queue.length) { passed = new Set(); queue = group.words.map(word => findWord(word._library || lib, word._groupId || group.id, word.text)); }
+      state.review = { library: lib, group, key, passed, queue, current: null };
       reviewDialog.showModal();
       nextReview();
     }
@@ -15621,6 +15632,16 @@ function getWordDetails(group, word) {
         state.query = '';
         searchInput.value = '';
         for (const item of document.querySelectorAll('[data-library]')) item.setAttribute('aria-pressed', String(item === tab));
+        document.querySelector('#person-view').hidden = state.library !== 'personVerbs';
+        renderGroups();
+      });
+    }
+    for (const btn of document.querySelectorAll('[data-person-view]')) {
+      btn.addEventListener('click', () => {
+        state.personView = btn.dataset.personView;
+        state.query = '';
+        searchInput.value = '';
+        for (const item of document.querySelectorAll('[data-person-view]')) item.setAttribute('aria-pressed', String(item === btn));
         renderGroups();
       });
     }
